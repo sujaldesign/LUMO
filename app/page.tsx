@@ -21,7 +21,7 @@ type Moment = {
 const initialMoments: Moment[] = [
   { id: 1, title: "Golden hour, unplanned", date: "TODAY · 10:42 AM", place: "Pune, India", image: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1200&q=85", people: "Shared privately", likes: 8 },
   { id: 2, title: "Somewhere in the city", date: "YESTERDAY", place: "A little walk", image: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1000&q=85", people: "Just you", likes: 12 },
-  { id: 3, title: "A table for everyone", date: "DEC 21", place: "Sunday together", image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1000&q=85", people: "Weekend people", likes: 6 },
+  { id: 3, title: "A table for everyone", date: "DEC 21", place: "Sunday together", image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1000&q=85", people: "Shared privately", likes: 6 },
 ];
 
 const navItems = [
