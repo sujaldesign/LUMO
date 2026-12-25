@@ -52,11 +52,16 @@ export default function HomePage() {
     try {
       const storedLikes = window.localStorage.getItem("lumo:liked-moments");
       const storedSaves = window.localStorage.getItem("lumo:saved-moments");
-      if (storedLikes) setLiked(JSON.parse(storedLikes) as number[]);
-      if (storedSaves) setSaved(JSON.parse(storedSaves) as number[]);
+      if (storedLikes) {
+        const parsed = JSON.parse(storedLikes) as unknown;
+        if (Array.isArray(parsed)) setLiked(parsed.filter((id): id is number => Number.isInteger(id)));
+      }
+      if (storedSaves) {
+        const parsed = JSON.parse(storedSaves) as unknown;
+        if (Array.isArray(parsed)) setSaved(parsed.filter((id): id is number => Number.isInteger(id)));
+      }
     } catch {
-      window.localStorage.removeItem("lumo:liked-moments");
-      window.localStorage.removeItem("lumo:saved-moments");
+      // Ignore malformed or unavailable browser storage; the page remains usable.
     } finally {
       setPreferencesLoaded(true);
     }
@@ -64,8 +69,11 @@ export default function HomePage() {
 
   useEffect(() => {
     if (!preferencesLoaded) return;
-    window.localStorage.setItem("lumo:liked-moments", JSON.stringify(liked));
-    window.localStorage.setItem("lumo:saved-moments", JSON.stringify(saved));
+    try {
+      window.localStorage.setItem("lumo:liked-moments", JSON.stringify(liked));
+      window.localStorage.setItem("lumo:saved-moments", JSON.stringify(saved));
+    } catch {
+      // Browser storage can be disabled or full; keep interactions in memory.
   }, [liked, saved, preferencesLoaded]);
 
   useEffect(() => {
@@ -117,7 +125,7 @@ export default function HomePage() {
 
   return (
     <main className={sidebarHidden ? "app-shell sidebar-collapsed" : "app-shell"}>
-      {mobileMenu && <button className="sidebar-backdrop" aria-label="Close navigation" onClick={() => setMobileMenu(false)} />}\n      <aside className={mobileMenu ? "sidebar sidebar-open" : "sidebar"}>
+      {mobileMenu && <button className="sidebar-backdrop" aria-label="Close navigation" onClick={() => { setMobileMenu(false); setSidebarHidden(false); }} />}\n      <aside className={mobileMenu ? "sidebar sidebar-open" : "sidebar"}>
         <a className="brand" href="#" aria-label="LUMO home">
           <span className="brand-mark"><Aperture size={21} strokeWidth={1.6} /></span>
           <span>LUMO</span>
