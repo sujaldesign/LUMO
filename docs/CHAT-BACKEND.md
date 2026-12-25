@@ -36,6 +36,7 @@ Direct conversations use a stable, sorted user-pair key to prevent duplicate one
 | GET | `/api/conversations/:id/messages` | Read messages for a member |
 | POST | `/api/conversations/:id/messages` | Send a message as the signed-in user |
 | POST | `/api/groups/:id/invites` | Create a secure group invitation |
+| DELETE | `/api/groups/:id/invites` | Revoke a group invitation as an owner/admin |
 | GET | `/api/invites/:token` | Read valid invitation details |
 | POST | `/api/invites/:token` | Join a group using an invitation |
 | GET/POST | `/api/auth/*` | Better Auth handlers |
