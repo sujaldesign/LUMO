@@ -109,3 +109,13 @@
 @media(prefers-reduced-motion:reduce){
  .glass-taskbar .mobile-nav-item,.glass-taskbar .create-nav-icon,.menu-toggle{transition:none}
 }
+
+/* Mobile navigation drawer backdrop */
+.sidebar-backdrop{display:none}
+@media(max-width:700px){
+ .sidebar-backdrop{
+  display:block;position:fixed;inset:0;z-index:4;border:0;padding:0;
+  background:rgba(5,5,7,.64);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+ }
+ .sidebar.sidebar-open{z-index:5}
+}
