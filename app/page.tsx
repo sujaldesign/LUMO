@@ -126,7 +126,8 @@ export default function HomePage() {
 
   return (
     <main className={sidebarHidden ? "app-shell sidebar-collapsed" : "app-shell"}>
-      {mobileMenu && <button className="sidebar-backdrop" aria-label="Close navigation" onClick={() => { setMobileMenu(false); setSidebarHidden(false); }} />}\n      <aside className={mobileMenu ? "sidebar sidebar-open" : "sidebar"}>
+      {mobileMenu && <button className="sidebar-backdrop" aria-label="Close navigation" onClick={() => { setMobileMenu(false); setSidebarHidden(false); }} />}
+      <aside className={mobileMenu ? "sidebar sidebar-open" : "sidebar"}>
         <a className="brand" href="#" aria-label="LUMO home">
           <span className="brand-mark"><Aperture size={21} strokeWidth={1.6} /></span>
           <span>LUMO</span>
