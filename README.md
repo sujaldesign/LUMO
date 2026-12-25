@@ -2,43 +2,63 @@
 
 A private, memories-first social platform for conversations, shared experiences, creative expression, and preserving meaningful moments.
 
-## Current frontend preview
+## Application
+
 - Next.js App Router + React + TypeScript
 - Cinematic dark visual system with responsive layouts
 - Floating glass navigation dock: Home, Chats, Capture, Memories and Profile
-- Collapsible desktop navigation and mobile drawer with backdrop
 - Home dashboard with seeded example moments
 - Search across moment titles, places and notes
 - Like and save interactions persisted in browser local storage
 - Capture modal with phone-camera file input and gallery fallback
 - Photo/video preview and in-session moment creation
-- Keyboard Escape handling and scroll locking for the capture modal
+
+## Backend foundation — Chats
+
+The `backend/chats-foundation` branch introduces:
+- PostgreSQL + Prisma data model for users, conversations, memberships, messages and group invitations
+- Better Auth email/password registration and secure sessions
+- Authenticated API routes for user search, direct chats, groups and messages
+- Secure group invite links with hashed tokens, expiry and usage limits
+- Membership and group-role checks on protected API operations
+- Responsive Chats UI connected to the API, with message refresh polling
+
+**Backend activation still requires a PostgreSQL connection.** See [Chats backend setup](docs/CHAT-BACKEND.md) for environment variables, migrations, API routes and remaining release gates.
 
 ## Important implementation boundaries
-This is still a frontend preview, not a production social network:
-- User accounts, authentication, friend relationships and permissions are not implemented.
-- Chats and other secondary destinations are not yet backed by functional product flows.
-- Newly captured media and created moments exist only in the current browser session.
-- Media is not uploaded to durable object storage.
-- The capture controls use browser file inputs; there is no custom live camera viewfinder or in-app video recording interface.
-- Browser local storage is used only for like/save preferences. It is not a secure database or account sync mechanism.
 
-See [the QA issue register](docs/QA-ISSUES.md) for known gaps and verification status.
+This is an actively developed product, not yet a production social network:
+- The backend branch needs a provisioned PostgreSQL database and an applied migration before its API can persist data.
+- Email verification and password-reset email delivery are not configured.
+- Message updates currently use polling; persistent WebSocket delivery is a later step.
+- Home moments are still demo/in-session data and do not yet use durable media uploads.
+- The capture controls use browser file inputs; there is no custom live camera viewfinder or in-app recorder.
+- Automated browser-level testing and mobile device QA are still required.
+
+See [the QA issue register](docs/QA-ISSUES.md) for verification status and known gaps.
 
 ## Run locally
+
 ```bash
 npm install
+cp .env.example .env
+# Set DATABASE_URL, BETTER_AUTH_SECRET and BETTER_AUTH_URL in .env
+npx prisma generate
+npx prisma migrate deploy
 npm run dev
 ```
+
 Visit http://localhost:3000.
 
 Available checks:
 ```bash
 npm run typecheck
 npm run build
+npx prisma validate
 ```
 
 ## Brand system
+
 - Obsidian `#111214`
 - Graphite `#1B1C20`
 - Champagne `#E8D7BC`
@@ -47,4 +67,5 @@ npm run build
 - Cormorant Garamond + Manrope
 
 ## Development
-See [the development roadmap](docs/DEVELOPMENT-ROADMAP.md).
+
+See the [development roadmap](docs/DEVELOPMENT-ROADMAP.md).

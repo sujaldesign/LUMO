@@ -402,3 +402,44 @@
 .join-success{display:flex;align-items:center;gap:8px;margin-top:25px;padding:12px 14px;border:1px solid #465344;border-radius:9px;background:#222b23;color:#a8c4a3;font-size:10px}
 .join-footnote{margin-top:auto;padding-top:55px;color:#6f6b70;font-size:8px;letter-spacing:1.5px}
 @media(max-width:520px){.join-card{min-height:440px;padding:26px 22px}.join-brand{margin-bottom:42px}}
+
+
+/* LUMO account access */
+.auth-card{min-height:0}
+.auth-form{width:100%;display:grid;gap:13px;margin-top:25px}
+.auth-form>label{display:grid;gap:7px}
+.auth-form>label>span{font-size:8px;letter-spacing:1.4px;color:#b2a99f}
+.auth-form>label>div{height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid #3e3c41;border-radius:9px;background:#141518;color:#89837b}
+.auth-form input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ivory);font-size:10px}
+.auth-form input::placeholder{color:#6c6970}
+.auth-form>label>div:focus-within{border-color:#9d8669}
+.auth-submit{width:100%;min-height:45px;margin-top:5px}
+.auth-submit:disabled{opacity:.6;cursor:wait}
+.auth-error{margin:0;padding:10px 12px;border:1px solid #68413d;border-radius:8px;background:#342322;color:#e2a39a;font-size:9px;line-height:1.5}
+.auth-switch{margin:18px 0 0!important;font-size:9px!important}
+.auth-switch a{color:var(--champagne);text-decoration:none;margin-left:4px}
+.auth-switch a:hover{text-decoration:underline}
+
+
+/* API-backed Chats additions */
+.chat-list-foot{flex-wrap:wrap}
+.chat-list-foot button{margin-left:auto;display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#aaa39a;font-size:8px}
+.chat-list-foot button:hover{color:var(--champagne)}
+.chat-loading{min-height:480px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);font-size:10px}
+.direct-search-flow{display:grid;gap:10px}
+.direct-search-flow>label{font-size:8px;letter-spacing:1.4px;color:#b2a99f;margin-top:4px}
+.direct-search-input{height:43px;display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid #3e3c41;border-radius:9px;background:#141518;color:#89837b}
+.direct-search-input:focus-within{border-color:#9d8669}
+.direct-search-input input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ivory);font-size:10px}
+.direct-search-input input::placeholder{color:#6c6970}
+.user-search-results{display:grid;gap:5px;max-height:210px;overflow-y:auto}
+.user-search-hint{padding:16px 8px;text-align:center;color:#8f8990;font-size:9px}
+.user-search-result{width:100%;display:flex;align-items:center;gap:10px;padding:9px;border:1px solid transparent;border-radius:9px;background:#252429;color:var(--ivory);text-align:left}
+.user-search-result:hover{border-color:#64533f;background:#2d2a28}
+.user-search-result .chat-avatar{width:36px;height:36px;flex-basis:36px;font-size:16px}
+.user-search-result .chat-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.user-search-result>span:nth-child(2){display:grid;gap:4px;flex:1}
+.user-search-result b{font-size:9px}
+.user-search-result small{font-size:8px;color:var(--muted)}
+.user-search-result>svg{color:var(--champagne)}
+.modal-submit:disabled{opacity:.55;cursor:wait}

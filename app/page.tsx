@@ -39,6 +39,11 @@ export default function HomePage() {
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
 
   useEffect(() => {
+    const requestedView = new URLSearchParams(window.location.search).get("view");
+    if (requestedView === "chats") setActive("Chats");
+  }, []);
+
+  useEffect(() => {
     try {
       const storedLikes = window.localStorage.getItem("lumo:liked-moments");
       const storedSaves = window.localStorage.getItem("lumo:saved-moments");
