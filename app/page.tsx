@@ -15,6 +15,7 @@ type Moment = {
   image: string;
   people: string;
   likes: number;
+  mediaType?: "image" | "video";
 };
 
 const initialMoments: Moment[] = [
@@ -45,6 +46,8 @@ export default function HomePage() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [sidebarHidden, setSidebarHidden] = useState(false);
+  const [selectedMedia, setSelectedMedia] = useState<{ url: string; type: "image" | "video"; name: string } | null>(null);
   const [caption, setCaption] = useState("");
   const [toast, setToast] = useState("");
 
@@ -59,8 +62,8 @@ export default function HomePage() {
   }
 
   function publishMoment() {
-    if (!caption.trim()) {
-      notify("Add a little note before saving your moment.");
+    if (!selectedMedia) {
+      notify("Capture or choose a photo or video first.");
       return;
     }
     const newMoment: Moment = {
@@ -68,19 +71,21 @@ export default function HomePage() {
       title: caption.trim(),
       date: "JUST NOW",
       place: "Your personal journal",
-      image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1000&q=85",
-      people: "Just you",
+      image: selectedMedia?.url ?? "",
+      mediaType: selectedMedia?.type ?? "image",
+      people: "Private journal",
       likes: 0,
     };
     setMoments((current) => [newMoment, ...current]);
     setCaption("");
+    setSelectedMedia(null);
     setCreateOpen(false);
     setActive("Home");
     notify("Your moment has been added to this preview.");
   }
 
   return (
-    <main className="app-shell">
+    <main className={sidebarHidden ? "app-shell sidebar-collapsed" : "app-shell"}>
       <aside className={mobileMenu ? "sidebar sidebar-open" : "sidebar"}>
         <a className="brand" href="#" aria-label="LUMO home">
           <span className="brand-mark"><Aperture size={21} strokeWidth={1.6} /></span>
@@ -97,14 +102,6 @@ export default function HomePage() {
             <Plus size={18} strokeWidth={1.7} /><span>Create a moment</span>
           </button>
         </nav>
-        <div className="side-label circles-label">YOUR CIRCLES <button aria-label="Create a circle" onClick={() => notify("Circle creation will be part of the next build.")}><Plus size={14}/></button></div>
-        <div className="circle-list">
-          {circles.map((circle) => (
-            <button className="circle-item" key={circle.name} onClick={() => { setActive("Chats"); notify(`Opening ${circle.name} preview.`); }}>
-              <span className={`circle-avatar ${circle.tone}`}>{circle.initials}</span><span>{circle.name}</span><i />
-            </button>
-          ))}
-        </div>
         <div className="sidebar-bottom">
           <div className="upgrade-card"><Sparkles size={16}/><b>A little more room</b><p>Keep every moment close. Your story deserves space.</p><button onClick={() => notify("LUMO Plus is on the roadmap.")}>Explore LUMO Plus <ArrowUpRight size={13}/></button></div>
           <button className="profile-mini" onClick={() => setActive("Profile")}>
@@ -115,7 +112,7 @@ export default function HomePage() {
 
       <section className="main-area">
         <header className="topbar">
-          <button className="mobile-menu icon-button" aria-label="Open menu" onClick={() => setMobileMenu(!mobileMenu)}><Menu size={19}/></button>
+          <button className="mobile-menu icon-button" aria-label="Toggle navigation" onClick={() => { setSidebarHidden((value) => !value); setMobileMenu((value) => !value); }}><Menu size={19}/></button>
           <div className="breadcrumb">YOUR SPACE <span>/</span> <b>{active.toUpperCase()}</b></div>
           <div className="top-actions">
             <button className="icon-button" aria-label="Search moments" onClick={() => setSearchOpen(!searchOpen)}><Search size={18}/></button>
@@ -153,7 +150,7 @@ export default function HomePage() {
               <section className="moments-grid">
                 {visibleMoments.map((moment, index) => (
                   <article className={index === 0 ? "moment-card featured" : "moment-card"} key={moment.id}>
-                    <div className="moment-photo" style={{ backgroundImage: `linear-gradient(180deg, transparent 42%, rgba(0,0,0,.68)), url("${moment.image}")` }}>
+                    <div className="moment-photo" style={moment.mediaType === "video" ? undefined : { backgroundImage: `linear-gradient(180deg, transparent 42%, rgba(0,0,0,.68)), url("${moment.image}")` }}>{moment.mediaType === "video" && <video className="moment-video" src={moment.image} controls playsInline /> }
                       <button className="photo-menu" aria-label="Moment options" onClick={() => notify("More moment actions are coming soon.")}><MoreHorizontal size={19}/></button>
                       <button className="save-button" aria-label="Save moment" onClick={() => setSaved((old) => old.includes(moment.id) ? old.filter((id) => id !== moment.id) : [...old, moment.id])}><Bookmark size={15} fill={saved.includes(moment.id) ? "currentColor" : "none"}/></button>
                       <div className="photo-info"><span>{moment.date}</span><h3>{moment.title}</h3><small>{moment.place}</small></div>
@@ -186,12 +183,21 @@ export default function HomePage() {
       {createOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setCreateOpen(false); }}>
         <section className="create-modal" role="dialog" aria-modal="true" aria-labelledby="create-title">
           <div className="modal-top"><span className="eyebrow">SAVE THIS MOMENT</span><button onClick={() => setCreateOpen(false)} aria-label="Close"><X size={19}/></button></div>
-          <div className="modal-icon"><ImagePlus size={22}/></div>
+          <div className="modal-icon"><Camera size={22}/></div>
           <h2 id="create-title">A moment worth keeping.</h2>
-          <p>Start with a little note. Photo uploads and sharing controls are coming next.</p>
-          <label htmlFor="moment-caption">GIVE IT A NAME</label>
-          <textarea id="moment-caption" value={caption} onChange={(event) => setCaption(event.target.value)} placeholder="The little things, the big feelings..." rows={3}/>
-          <div className="privacy-note"><Check size={14}/> Saved as a private preview on this device session.</div>
+          <p>Use your phone camera to capture a photo or record a video. You can also choose existing media.</p>
+          <div className="capture-options">
+            <label className="capture-choice" htmlFor="camera-photo"><Camera size={18}/><span>Take photo</span></label>
+            <label className="capture-choice" htmlFor="camera-video"><Aperture size={18}/><span>Record video</span></label>
+            <label className="capture-choice" htmlFor="gallery-media"><ImagePlus size={18}/><span>Choose media</span></label>
+          </div>
+          <input className="media-input" id="camera-photo" type="file" accept="image/*" capture="environment" onChange={(event) => { const file = event.target.files?.[0]; if (file) setSelectedMedia({ url: URL.createObjectURL(file), type: "image", name: file.name }); }} />
+          <input className="media-input" id="camera-video" type="file" accept="video/*" capture="environment" onChange={(event) => { const file = event.target.files?.[0]; if (file) setSelectedMedia({ url: URL.createObjectURL(file), type: "video", name: file.name }); }} />
+          <input className="media-input" id="gallery-media" type="file" accept="image/*,video/*" onChange={(event) => { const file = event.target.files?.[0]; if (file) setSelectedMedia({ url: URL.createObjectURL(file), type: file.type.startsWith("video/") ? "video" : "image", name: file.name }); }} />
+          {selectedMedia && <div className="selected-media"><span>{selectedMedia.type === "video" ? "VIDEO READY" : "PHOTO READY"} · {selectedMedia.name}</span>{selectedMedia.type === "image" ? <img src={selectedMedia.url} alt="Selected moment preview"/> : <video src={selectedMedia.url} controls playsInline />}</div>}
+          <label htmlFor="moment-caption">ADD A NOTE (OPTIONAL)</label>
+          <textarea id="moment-caption" value={caption} onChange={(event) => setCaption(event.target.value)} placeholder="The little things, the big feelings..." rows={2}/>
+          <div className="privacy-note"><Check size={14}/> Private preview · media stays in this browser session.</div>
           <button className="publish-button" onClick={publishMoment}>Save this moment <ArrowUpRight size={15}/></button>
         </section>
       </div>}
