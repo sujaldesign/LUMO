@@ -443,3 +443,7 @@
 .user-search-result small{font-size:8px;color:var(--muted)}
 .user-search-result>svg{color:var(--champagne)}
 .modal-submit:disabled{opacity:.55;cursor:wait}
+
+.invite-revoke-button{min-height:34px;padding:0 10px;font-size:8px;border-color:#68413d;color:#d99b92;background:#2d2222}
+.invite-revoke-button:hover{border-color:#a7665f;background:#3a2625}
+@media(max-width:650px){.invite-card>.invite-revoke-button{margin-left:49px}}
