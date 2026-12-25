@@ -249,7 +249,7 @@ export default function HomePage() {
         <button className={active === "Chats" ? "mobile-nav-item selected" : "mobile-nav-item"} aria-current={active === "Chats" ? "page" : undefined} onClick={() => setActive("Chats")}><MessageCircle size={19}/><span>Chats</span></button>
         <button className="mobile-nav-item create-nav" onClick={() => { setCreateOpen(true); }} aria-label="Capture a moment" aria-haspopup="dialog"><span className="create-nav-icon"><Plus size={21}/></span><span>Capture</span></button>
         <button className={active === "Memories" ? "mobile-nav-item selected" : "mobile-nav-item"} aria-current={active === "Memories" ? "page" : undefined} onClick={() => setActive("Memories")}><CalendarDays size={19}/><span>Memories</span></button>
-        <button className={active === "Profile" ? "mobile-nav-item selected" : "mobile-nav-item"} aria-current={active === "Profile" ? "page" : undefined} onClick={() => setActive("Profile")}><Settings2 size={19}/><span>Profile</span></button>
+        <button className={active === "Profile" ? "mobile-nav-item selected" : "mobile-nav-item"} aria-current={active === "Profile" ? "page" : undefined} onClick={() => setActive("Profile")}><UserRound size={19}/><span>Profile</span></button>
       </nav>
     </main>
   );
