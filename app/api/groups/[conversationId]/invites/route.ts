@@ -18,12 +18,13 @@ export async function POST(request: Request, context: RouteContext) {
   const token = randomBytes(32).toString("base64url");
   const tokenHash = createHash("sha256").update(token).digest("hex");
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-  await prisma.groupInvite.create({
+  const createdInvite = await prisma.groupInvite.create({
     data: { conversationId, tokenHash, createdById: session.user.id, expiresAt, maxUses: 25 },
+    select: { id: true },
   });
   const origin = process.env.BETTER_AUTH_URL || new URL(request.url).origin;
   return Response.json({
-    invite: { id: (await prisma.groupInvite.findUnique({ where: { tokenHash }, select: { id: true } }))?.id, url: `${origin}/join/${token}`, expiresAt: expiresAt.toISOString(), maxUses: 25 },
+    invite: { id: createdInvite.id, url: `${origin}/join/${token}`, expiresAt: expiresAt.toISOString(), maxUses: 25 },
   }, { status: 201 });
 }
 
