@@ -2,17 +2,28 @@
 
 A private, memories-first social platform for conversations, shared experiences, creative expression, and preserving meaningful moments.
 
-## Current app foundation
+## Current frontend preview
 - Next.js App Router + React + TypeScript
-- Responsive cinematic dark dashboard
-- LUMO navigation shell and brand system
-- Interactive moment cards (like and save)
-- Search across moment titles, places and circles
-- Create-moment preview flow
-- Responsive mobile bottom navigation
-- Placeholder destinations for Chats, Memories, Explore and Profile
+- Cinematic dark visual system with responsive layouts
+- Floating glass navigation dock: Home, Chats, Capture, Memories and Profile
+- Collapsible desktop navigation and mobile drawer with backdrop
+- Home dashboard with seeded example moments
+- Search across moment titles, places and notes
+- Like and save interactions persisted in browser local storage
+- Capture modal with phone-camera file input and gallery fallback
+- Photo/video preview and in-session moment creation
+- Keyboard Escape handling and scroll locking for the capture modal
 
-> This is an early frontend preview. Data is currently in client-side state only. Authentication, database persistence, real media uploads, messaging and production privacy controls are not implemented yet.
+## Important implementation boundaries
+This is still a frontend preview, not a production social network:
+- User accounts, authentication, friend relationships and permissions are not implemented.
+- Chats and other secondary destinations are not yet backed by functional product flows.
+- Newly captured media and created moments exist only in the current browser session.
+- Media is not uploaded to durable object storage.
+- The capture controls use browser file inputs; there is no custom live camera viewfinder or in-app video recording interface.
+- Browser local storage is used only for like/save preferences. It is not a secure database or account sync mechanism.
+
+See [the QA issue register](docs/QA-ISSUES.md) for known gaps and verification status.
 
 ## Run locally
 ```bash
@@ -20,6 +31,12 @@ npm install
 npm run dev
 ```
 Visit http://localhost:3000.
+
+Available checks:
+```bash
+npm run typecheck
+npm run build
+```
 
 ## Brand system
 - Obsidian `#111214`
@@ -29,11 +46,5 @@ Visit http://localhost:3000.
 - Ivory `#F4F0EA`
 - Cormorant Garamond + Manrope
 
-## Roadmap
-1. Product requirements and design system
-2. Architecture and infrastructure
-3. Database, authentication and backend APIs
-4. Core social features and conversations
-5. Moment uploads and memory archive
-6. LUMO Studio and creative tools
-7. Testing, security and deployment
+## Development
+See [the development roadmap](docs/DEVELOPMENT-ROADMAP.md).
