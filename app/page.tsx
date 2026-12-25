@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Aperture, ArrowRight, ArrowUpRight, Bell, Bookmark, CalendarDays, Camera,
   Check, ChevronDown, Compass, Heart, Home, ImagePlus, Menu, MessageCircle,
-  MoreHorizontal, Plus, Search, Settings2, Sparkles, Users, WandSparkles, X
+  MoreHorizontal, Plus, Search, Settings2, Sparkles, Users, UserRound, WandSparkles, X
 } from "lucide-react";
 
 type Moment = {
@@ -36,7 +36,7 @@ const navItems = [
 export default function HomePage() {
   const [active, setActive] = useState("Home");
   const [moments, setMoments] = useState(initialMoments);
-  const [liked, setLiked] = useState<number[]>([1]);
+  const [liked, setLiked] = useState<number[]>([]);
   const [saved, setSaved] = useState<number[]>([]);
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -46,6 +46,41 @@ export default function HomePage() {
   const [selectedMedia, setSelectedMedia] = useState<{ url: string; type: "image" | "video"; name: string } | null>(null);
   const [caption, setCaption] = useState("");
   const [toast, setToast] = useState("");
+  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const storedLikes = window.localStorage.getItem("lumo:liked-moments");
+      const storedSaves = window.localStorage.getItem("lumo:saved-moments");
+      if (storedLikes) setLiked(JSON.parse(storedLikes) as number[]);
+      if (storedSaves) setSaved(JSON.parse(storedSaves) as number[]);
+    } catch {
+      window.localStorage.removeItem("lumo:liked-moments");
+      window.localStorage.removeItem("lumo:saved-moments");
+    } finally {
+      setPreferencesLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!preferencesLoaded) return;
+    window.localStorage.setItem("lumo:liked-moments", JSON.stringify(liked));
+    window.localStorage.setItem("lumo:saved-moments", JSON.stringify(saved));
+  }, [liked, saved, preferencesLoaded]);
+
+  useEffect(() => {
+    if (!createOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setCreateOpen(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [createOpen]);
 
   const visibleMoments = useMemo(
     () => moments.filter((moment) => `${moment.title} ${moment.place} ${moment.people}`.toLowerCase().includes(query.toLowerCase())),
@@ -82,7 +117,7 @@ export default function HomePage() {
 
   return (
     <main className={sidebarHidden ? "app-shell sidebar-collapsed" : "app-shell"}>
-      <aside className={mobileMenu ? "sidebar sidebar-open" : "sidebar"}>
+      {mobileMenu && <button className="sidebar-backdrop" aria-label="Close navigation" onClick={() => setMobileMenu(false)} />}\n      <aside className={mobileMenu ? "sidebar sidebar-open" : "sidebar"}>
         <a className="brand" href="#" aria-label="LUMO home">
           <span className="brand-mark"><Aperture size={21} strokeWidth={1.6} /></span>
           <span>LUMO</span>
@@ -108,7 +143,7 @@ export default function HomePage() {
 
       <section className="main-area">
         <header className="topbar">
-          <button className="menu-toggle icon-button" aria-label="Toggle navigation" onClick={() => { setSidebarHidden((value) => !value); setMobileMenu((value) => !value); }} aria-expanded={!sidebarHidden || mobileMenu}><Menu size={19}/></button>
+          <button className="menu-toggle icon-button" aria-label="Toggle navigation" aria-expanded={mobileMenu || !sidebarHidden} onClick={() => { setSidebarHidden((value) => !value); setMobileMenu((value) => !value); }} aria-expanded={!sidebarHidden || mobileMenu}><Menu size={19}/></button>
           <div className="breadcrumb">YOUR SPACE <span>/</span> <b>{active.toUpperCase()}</b></div>
           <div className="top-actions">
             <button className="icon-button" aria-label="Search moments" onClick={() => setSearchOpen(!searchOpen)}><Search size={18}/></button>
@@ -117,7 +152,7 @@ export default function HomePage() {
           </div>
         </header>
 
-        {searchOpen && <div className="search-bar"><Search size={16}/><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a moment, place or person..." /><button onClick={() => { setQuery(""); setSearchOpen(false); }} aria-label="Close search"><X size={16}/></button></div>}
+        {searchOpen && <div className="search-bar"><Search size={16}/><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a moment, place or note..." /><button onClick={() => { setQuery(""); setSearchOpen(false); }} aria-label="Close search"><X size={16}/></button></div>}
 
         <div className="content">
           {active === "Home" ? (
@@ -154,7 +189,7 @@ export default function HomePage() {
                     <div className="moment-footer"><span><Users size={14}/> {moment.people}</span><button className={liked.includes(moment.id) ? "like liked" : "like"} onClick={() => setLiked((old) => old.includes(moment.id) ? old.filter((id) => id !== moment.id) : [...old, moment.id])}><Heart size={16} fill={liked.includes(moment.id) ? "currentColor" : "none"}/><small>{moment.likes + (liked.includes(moment.id) ? 1 : 0)}</small></button></div>
                   </article>
                 ))}
-                {visibleMoments.length === 0 && <div className="empty-state"><Search size={22}/><h3>No moments found</h3><p>Try another name, place or circle.</p></div>}
+                {visibleMoments.length === 0 && <div className="empty-state"><Search size={22}/><h3>No moments found</h3><p>Try another name, place or note.</p></div>}
               </section>
 
               <section className="bottom-grid">
@@ -164,7 +199,7 @@ export default function HomePage() {
             </>
           ) : (
             <section className="section-placeholder">
-              <div className="placeholder-symbol">{active === "Chats" ? <MessageCircle/> : active === "Memories" ? <CalendarDays/> : active === "Explore" ? <Compass/> : <Settings2/>}</div>
+              <div className="placeholder-symbol">{active === "Chats" ? <MessageCircle/> : active === "Memories" ? <CalendarDays/> : active === "Explore" ? <Compass/> : <UserRound/>}</div>
               <span className="eyebrow">A NEW CHAPTER</span>
               <h1>{active === "Chats" ? "Closer, even from afar." : active === "Memories" ? "Every moment has a place." : active === "Explore" ? "Find your kind of people." : "Your story, your space."}</h1>
               <p>{active === "Chats" ? "Your conversations, group chats and communities will live here." : active === "Memories" ? "A timeline of the moments you choose to keep. Always yours to revisit." : active === "Explore" ? "Discover shared interests, creative circles and little communities." : "Your personal journal, saved moments and account settings."}</p>
