@@ -154,3 +154,18 @@
   .sidebar-collapsed .sidebar{display:none}
   .sidebar.sidebar-open{display:flex}
 }
+
+
+/* LUMO clean layout: remove the secondary sidebar dashboard entirely */
+.app-shell,
+.app-shell.sidebar-collapsed{display:block;grid-template-columns:minmax(0,1fr);padding-bottom:120px}
+.sidebar,.sidebar-backdrop,.menu-toggle{display:none!important}
+.main-area{width:100%;min-width:0}
+.header-brand{display:inline-flex;align-items:center;color:var(--ivory);text-decoration:none;font-size:17px;font-weight:800;letter-spacing:4px;margin-right:20px}
+.topbar{justify-content:flex-start}
+.breadcrumb{flex:1}
+@media(max-width:700px){
+ .app-shell,.app-shell.sidebar-collapsed{display:block;padding-bottom:120px}
+ .topbar{justify-content:flex-start}
+ .header-brand{font-size:15px;margin-right:14px}
+}
