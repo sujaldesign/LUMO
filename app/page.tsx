@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Aperture, ArrowRight, ArrowUpRight, Bell, Bookmark, CalendarDays, Camera,
-  Check, Compass, Heart, Home, ImagePlus, Menu, MessageCircle,
+  Check, Heart, Home, ImagePlus, MessageCircle,
   MoreHorizontal, Plus, Search, Sparkles, Users, UserRound, WandSparkles, X
 } from "lucide-react";
 
@@ -24,15 +24,6 @@ const initialMoments: Moment[] = [
   { id: 3, title: "A table for everyone", date: "DEC 21", place: "Sunday together", image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1000&q=85", people: "Shared privately", likes: 6 },
 ];
 
-const navItems = [
-  { label: "Home", icon: Home },
-  { label: "Chats", icon: MessageCircle, badge: "2" },
-  { label: "Memories", icon: CalendarDays },
-  { label: "Explore", icon: Compass },
-];
-
-
-
 export default function HomePage() {
   const [active, setActive] = useState("Home");
   const [moments, setMoments] = useState(initialMoments);
@@ -41,8 +32,6 @@ export default function HomePage() {
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
-  const [mobileMenu, setMobileMenu] = useState(false);
-  const [sidebarHidden, setSidebarHidden] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<{ url: string; type: "image" | "video"; name: string } | null>(null);
   const [caption, setCaption] = useState("");
   const [toast, setToast] = useState("");
@@ -125,36 +114,11 @@ export default function HomePage() {
   }
 
   return (
-    <main className={sidebarHidden ? "app-shell sidebar-collapsed" : "app-shell"}>
-      {mobileMenu && <button className="sidebar-backdrop" aria-label="Close navigation" onClick={() => { setMobileMenu(false); setSidebarHidden(false); }} />}
-      <aside className={mobileMenu ? "sidebar sidebar-open" : "sidebar"}>
-        <a className="brand" href="#" aria-label="LUMO home" title={sidebarHidden ? "LUMO home" : undefined}>
-          <span className="brand-mark"><Aperture size={21} strokeWidth={1.6} /></span>
-          <span className="brand-word">LUMO</span>
-        </a>
-        <div className="side-label">YOUR SPACE</div>
-        <nav className="side-nav" aria-label="Main navigation">
-          {navItems.map(({ label, icon: Icon, badge }) => (
-            <button key={label} title={sidebarHidden ? label : undefined} aria-label={label} className={active === label ? "nav-item active" : "nav-item"} onClick={() => { setActive(label); setMobileMenu(false); }}>
-              <Icon size={18} strokeWidth={1.7} /><span>{label}</span>{badge && <small>{badge}</small>}
-            </button>
-          ))}
-          <button className="nav-item" title={sidebarHidden ? "Create a moment" : undefined} aria-label="Create a moment" onClick={() => { setCreateOpen(true); setMobileMenu(false); }}>
-            <Plus size={18} strokeWidth={1.7} /><span>Create a moment</span>
-          </button>
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="upgrade-card"><Sparkles size={16}/><b>A little more room</b><p>Keep every moment close. Your story deserves space.</p><button onClick={() => notify("LUMO Plus is on the roadmap.")}>Explore LUMO Plus <ArrowUpRight size={13}/></button></div>
-          <button className="profile-mini" onClick={() => { setActive("Profile"); setMobileMenu(false); }}>
-            <span className="user-avatar">K</span><span><b>Your space</b><small>Personal journal</small></span><MoreHorizontal size={18}/>
-          </button>
-        </div>
-      </aside>
-
+    <main className="app-shell">
       <section className="main-area">
         <header className="topbar">
-          <button className="menu-toggle icon-button" aria-label={sidebarHidden || mobileMenu ? "Expand navigation" : "Collapse navigation"} aria-expanded={mobileMenu || !sidebarHidden} onClick={() => { if (window.matchMedia("(max-width: 700px)").matches) { setMobileMenu((value) => !value); } else { setSidebarHidden((value) => !value); } }}><Menu size={19}/></button>
-          <div className="breadcrumb">YOUR SPACE <span>/</span> <b>{active.toUpperCase()}</b></div>
+          <a className="header-brand" href="#" onClick={(event) => { event.preventDefault(); setActive("Home"); }}>LUMO</a>
+          <div className="breadcrumb"><b>{active.toUpperCase()}</b></div>
           <div className="top-actions">
             <button className="icon-button" aria-label="Search moments" onClick={() => setSearchOpen(!searchOpen)}><Search size={18}/></button>
             <button className="icon-button notification" aria-label="Notifications" onClick={() => notify("You're all caught up.")}><Bell size={18}/><i/></button>
