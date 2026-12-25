@@ -386,3 +386,19 @@
  .chat-list-item{gap:8px;padding:11px 6px}
  .chat-list-meta{display:none}
 }
+
+
+/* Group invitation landing */
+.join-page{min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,#29241e 0%,#17181b 42%,#111214 78%)}
+.join-card{width:min(100%,510px);min-height:490px;padding:38px;border:1px solid #4b4034;border-radius:22px;background:linear-gradient(145deg,rgba(37,36,37,.94),rgba(24,25,28,.96));box-shadow:0 30px 100px #0008;display:flex;flex-direction:column;align-items:flex-start}
+.join-brand{color:var(--ivory);text-decoration:none;font-size:16px;font-weight:800;letter-spacing:4px;margin-bottom:52px}
+.join-mark{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:#393229;color:var(--champagne);margin-bottom:25px}
+.join-card h1{font:400 clamp(38px,6vw,53px)/.98 var(--display);margin:16px 0 12px}
+.join-card h1 em{color:var(--champagne);font-weight:400}
+.join-card p{max-width:390px;color:var(--muted);font-size:11px;line-height:1.8;margin:0}
+.join-details{display:flex;align-items:center;gap:8px;margin:24px 0;color:#c7b9a7;font-size:9px}
+.join-details span+span{padding-left:10px;border-left:1px solid #50463b;color:#99939a}
+.join-button{margin-top:25px;min-height:44px;padding:0 17px;text-decoration:none}
+.join-success{display:flex;align-items:center;gap:8px;margin-top:25px;padding:12px 14px;border:1px solid #465344;border-radius:9px;background:#222b23;color:#a8c4a3;font-size:10px}
+.join-footnote{margin-top:auto;padding-top:55px;color:#6f6b70;font-size:8px;letter-spacing:1.5px}
+@media(max-width:520px){.join-card{min-height:440px;padding:26px 22px}.join-brand{margin-bottom:42px}}
