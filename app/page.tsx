@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Aperture, ArrowRight, ArrowUpRight, Bell, Bookmark, CalendarDays, Camera,
   Check, Heart, Home, ImagePlus, MessageCircle,
-  MoreHorizontal, Plus, Search, Sparkles, Users, UserRound, WandSparkles, X
+  MoreHorizontal, Plus, Search, Compass, Sparkles, Users, UserRound, WandSparkles, X
 } from "lucide-react";
 
 type Moment = {
