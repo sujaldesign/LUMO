@@ -204,7 +204,7 @@ export default function HomePage() {
           <label htmlFor="moment-caption">ADD A NOTE (OPTIONAL)</label>
           <textarea id="moment-caption" value={caption} onChange={(event) => setCaption(event.target.value)} placeholder="The little things, the big feelings..." rows={2}/>
           <div className="privacy-note"><Check size={14}/> Private preview · media stays in this browser session.</div>
-          <button className="publish-button" onClick={publishMoment}>Save this moment <ArrowUpRight size={15}/></button>
+          <button className="publish-button" onClick={publishMoment} disabled={!selectedMedia}>Share this moment <ArrowUpRight size={15}/></button>
         </section>
       </div>}
       {toast && <div className="toast"><Check size={15}/>{toast}</div>}
