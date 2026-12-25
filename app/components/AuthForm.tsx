@@ -25,7 +25,8 @@ export default function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         setError(result.error.message || "We couldn't complete that request.");
         return;
       }
-      window.location.assign("/?view=chats");
+      const returnTo = new URLSearchParams(window.location.search).get("returnTo");
+      window.location.assign(returnTo?.startsWith("/") ? returnTo : "/?view=chats");
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
