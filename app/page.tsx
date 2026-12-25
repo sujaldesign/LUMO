@@ -129,7 +129,7 @@ export default function HomePage() {
               <Icon size={18} strokeWidth={1.7} /><span>{label}</span>{badge && <small>{badge}</small>}
             </button>
           ))}
-          <button className={active === "Create" ? "nav-item active" : "nav-item"} onClick={() => { setCreateOpen(true); setMobileMenu(false); }}>
+          <button className="nav-item" onClick={() => { setCreateOpen(true); setMobileMenu(false); }}>
             <Plus size={18} strokeWidth={1.7} /><span>Create a moment</span>
           </button>
         </nav>
@@ -143,7 +143,7 @@ export default function HomePage() {
 
       <section className="main-area">
         <header className="topbar">
-          <button className="menu-toggle icon-button" aria-label="Toggle navigation" aria-expanded={mobileMenu || !sidebarHidden} onClick={() => { setSidebarHidden((value) => !value); setMobileMenu((value) => !value); }} aria-expanded={!sidebarHidden || mobileMenu}><Menu size={19}/></button>
+          <button className="menu-toggle icon-button" aria-label="Toggle navigation" aria-expanded={mobileMenu || !sidebarHidden} onClick={() => { setSidebarHidden((value) => !value); setMobileMenu((value) => !value); }}><Menu size={19}/></button>
           <div className="breadcrumb">YOUR SPACE <span>/</span> <b>{active.toUpperCase()}</b></div>
           <div className="top-actions">
             <button className="icon-button" aria-label="Search moments" onClick={() => setSearchOpen(!searchOpen)}><Search size={18}/></button>
@@ -163,7 +163,7 @@ export default function HomePage() {
                   <h1>A place for your <em>people</em><br/>and your moments.</h1>
                   <p className="intro">The good things don't need a spotlight. Just a place to stay.</p>
                 </div>
-                <button className="capture-button" onClick={() => { setActive("Create"); setCreateOpen(true); }}><Camera size={17}/> Capture a moment</button>
+                <button className="capture-button" onClick={() => { setCreateOpen(true); }}><Camera size={17}/> Capture a moment</button>
               </section>
 
               <section className="memory-banner">
@@ -237,7 +237,7 @@ export default function HomePage() {
       <nav className="mobile-nav glass-taskbar" aria-label="Primary navigation">
         <button className={active === "Home" ? "mobile-nav-item selected" : "mobile-nav-item"} aria-current={active === "Home" ? "page" : undefined} onClick={() => setActive("Home")}><Home size={19}/><span>Home</span></button>
         <button className={active === "Chats" ? "mobile-nav-item selected" : "mobile-nav-item"} aria-current={active === "Chats" ? "page" : undefined} onClick={() => setActive("Chats")}><MessageCircle size={19}/><span>Chats</span></button>
-        <button className="mobile-nav-item create-nav" onClick={() => { setActive("Create"); setCreateOpen(true); }} aria-label="Capture a moment" aria-haspopup="dialog"><span className="create-nav-icon"><Plus size={21}/></span><span>Capture</span></button>
+        <button className="mobile-nav-item create-nav" onClick={() => { setCreateOpen(true); }} aria-label="Capture a moment" aria-haspopup="dialog"><span className="create-nav-icon"><Plus size={21}/></span><span>Capture</span></button>
         <button className={active === "Memories" ? "mobile-nav-item selected" : "mobile-nav-item"} aria-current={active === "Memories" ? "page" : undefined} onClick={() => setActive("Memories")}><CalendarDays size={19}/><span>Memories</span></button>
         <button className={active === "Profile" ? "mobile-nav-item selected" : "mobile-nav-item"} aria-current={active === "Profile" ? "page" : undefined} onClick={() => setActive("Profile")}><Settings2 size={19}/><span>Profile</span></button>
       </nav>
