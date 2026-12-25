@@ -2,61 +2,76 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import Link from "next/link";
 import { ArrowUpRight, Check, Link2, Users } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 
-type StoredGroup = { id: string; type: "direct" | "group"; name: string; description?: string; members: string[]; inviteCode?: string };
+type InviteInfo = { groupId: string; name: string; description?: string | null; memberCount: number; expiresAt: string };
 
 export default function JoinGroupPage() {
   const params = useParams<{ code: string }>();
-  const [group, setGroup] = useState<StoredGroup | null>(null);
-  const [joined, setJoined] = useState(false);
+  const { data: session, isPending: sessionPending } = authClient.useSession();
+  const [invite, setInvite] = useState<InviteInfo | null>(null);
   const [checked, setChecked] = useState(false);
+  const [joined, setJoined] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("lumo:chats:v1");
-      const chats = saved ? JSON.parse(saved) as StoredGroup[] : [];
-      const match = Array.isArray(chats) ? chats.find((chat) => chat.type === "group" && chat.inviteCode === params.code) : null;
-      setGroup(match ?? null);
-    } catch {
-      setGroup(null);
-    } finally {
-      setChecked(true);
-    }
+    let active = true;
+    fetch(`/api/invites/${encodeURIComponent(params.code)}`, { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("This invitation is invalid or has expired.");
+        return response.json();
+      })
+      .then((body) => { if (active) setInvite(body.invite); })
+      .catch((reason) => { if (active) setError(reason instanceof Error ? reason.message : "This invitation is unavailable."); })
+      .finally(() => { if (active) setChecked(true); });
+    return () => { active = false; };
   }, [params.code]);
 
-  function joinGroup() {
-    if (!group) return;
+  async function joinGroup() {
+    if (!session) {
+      window.location.assign(`/sign-in?returnTo=${encodeURIComponent(`/join/${params.code}`)}`);
+      return;
+    }
+    setBusy(true);
+    setError("");
     try {
-      const saved = window.localStorage.getItem("lumo:chats:v1");
-      const chats = saved ? JSON.parse(saved) as StoredGroup[] : [];
-      const updated = chats.map((chat) => chat.id === group.id && !chat.members.includes("Guest")
-        ? { ...chat, members: [...chat.members, "Guest"] }
-        : chat);
-      window.localStorage.setItem("lumo:chats:v1", JSON.stringify(updated));
-      setGroup({ ...group, members: group.members.includes("Guest") ? group.members : [...group.members, "Guest"] });
+      const response = await fetch(`/api/invites/${encodeURIComponent(params.code)}`, { method: "POST" });
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        if (response.status === 401) {
+          window.location.assign(`/sign-in?returnTo=${encodeURIComponent(`/join/${params.code}`)}`);
+          return;
+        }
+        throw new Error(body.error || "Unable to join this group.");
+      }
       setJoined(true);
-    } catch {
-      setJoined(false);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to join this group.");
+    } finally {
+      setBusy(false);
     }
   }
 
   return (
     <main className="join-page">
       <div className="join-card">
-        <a className="join-brand" href="/">LUMO</a>
+        <Link className="join-brand" href="/">LUMO</Link>
         <span className="join-mark"><Link2 size={21}/></span>
         <span className="eyebrow">A PLACE HAS BEEN SAVED FOR YOU</span>
-        {!checked ? <h1>Opening your invitation…</h1> : group ? <>
-          <h1>You're invited to <em>{group.name}.</em></h1>
-          <p>{group.description || "A private space to share conversations and moments with your people."}</p>
-          <div className="join-details"><Users size={16}/><span>{group.members.length} members</span><span>Private group</span></div>
-          {joined ? <div className="join-success"><Check size={16}/> You're in. Open LUMO to find your group.</div> : <button className="chat-primary-button join-button" onClick={joinGroup}>Join this group <ArrowUpRight size={15}/></button>}
+        {!checked || sessionPending ? <h1>Opening your invitation…</h1> : invite ? <>
+          <h1>You're invited to <em>{invite.name}.</em></h1>
+          <p>{invite.description || "A private space to share conversations and moments with your people."}</p>
+          <div className="join-details"><Users size={16}/><span>{invite.memberCount} members</span><span>Private group</span></div>
+          {joined ? <><div className="join-success"><Check size={16}/> You're in. Your group is ready.</div><button className="chat-primary-button join-button" onClick={() => window.location.assign("/?view=chats")}>Open LUMO Chats <ArrowUpRight size={15}/></button></> : <button className="chat-primary-button join-button" onClick={() => void joinGroup()} disabled={busy}>{busy ? "Joining…" : session ? "Join this group" : "Sign in to join"} <ArrowUpRight size={15}/></button>}
         </> : <>
-          <h1>This invitation isn't available <em>here yet.</em></h1>
-          <p>This preview stores groups on the creator's browser. Cross-device invitations will work once LUMO has its shared backend and accounts.</p>
-          <a className="chat-secondary-button join-button" href="/">Back to LUMO</a>
+          <h1>This invitation isn't <em>available.</em></h1>
+          <p>{error || "This group invitation may have expired or been revoked."}</p>
+          <Link className="chat-secondary-button join-button" href="/">Back to LUMO</Link>
         </>}
+        {error && invite && <p className="auth-error">{error}</p>}
         <small className="join-footnote">MOMENTS WORTH KEEPING · LUMO © 2026</small>
       </div>
     </main>
