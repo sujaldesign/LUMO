@@ -202,7 +202,7 @@ export default function HomePage() {
               </section>
 
               <section className="bottom-grid">
-                <div className="prompt-card"><div className="prompt-icon"><WandSparkles size={18}/></div><div><span className="eyebrow">A SMALL INVITATION</span><h3>What made you smile today?</h3><p>Save it before the day slips away.</p></div><button onClick={() => { setActive("Create"); setCreateOpen(true); }} aria-label="Create a moment"><Plus size={17}/></button></div>
+                <div className="prompt-card"><div className="prompt-icon"><WandSparkles size={18}/></div><div><span className="eyebrow">A SMALL INVITATION</span><h3>What made you smile today?</h3><p>Save it before the day slips away.</p></div><button onClick={() => { setCreateOpen(true); }} aria-label="Create a moment"><Plus size={17}/></button></div>
                 <div className="on-this-day"><div><span className="eyebrow">FROM THE ARCHIVE</span><h3>A year ago, today.</h3><p>Your memories are better when revisited.</p><button onClick={() => setActive("Memories")}>Visit the archive <ArrowRight size={13}/></button></div><div className="archive-thumb"><CalendarDays size={22}/><span>DEC 25</span></div></div>
               </section>
             </>
