@@ -49,7 +49,7 @@ Create local `.env` from `.env.example` and configure:
 
 - `DATABASE_URL`: PostgreSQL connection string. Use the provider's pooled URL for serverless runtime.
 - `BETTER_AUTH_SECRET`: a unique, private random secret of at least 32 bytes.
-- `BETTER_AUTH_URL`: local origin for development; canonical LUMO production URL in production. Leave it unset for Vercel Preview so Better Auth can infer the preview origin.
+- `BETTER_AUTH_URL`: local origin for development; canonical LUMO production URL in production. Preview deployments derive their origin from Vercel's `VERCEL_URL`.
 
 A Neon PostgreSQL database can be provisioned from the Vercel Marketplace and connected to the LUMO project. Ensure `DATABASE_URL` is available to Development, Preview and Production as appropriate. Never commit real credentials.
 
