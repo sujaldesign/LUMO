@@ -15,8 +15,12 @@ export async function GET(request: Request, context: RouteContext) {
 
   const url = new URL(request.url);
   const cursor = url.searchParams.get("before");
+  const before = cursor ? new Date(cursor) : null;
+  if (cursor && (!before || Number.isNaN(before.getTime()))) {
+    return Response.json({ error: "Invalid message cursor." }, { status: 400 });
+  }
   const messages = await prisma.message.findMany({
-    where: { conversationId, deletedAt: null, ...(cursor ? { createdAt: { lt: new Date(cursor) } } : {}) },
+    where: { conversationId, deletedAt: null, ...(before ? { createdAt: { lt: before } } : {}) },
     include: { sender: { select: { id: true, name: true, image: true } } },
     orderBy: { createdAt: "desc" },
     take: 50,
