@@ -1,26 +1,39 @@
 # LUMO — Moments worth keeping.
 
-LUMO is a private, memories-first social platform for conversations, shared experiences, creative expression, and preserving meaningful moments.
+A private, memories-first social platform for conversations, shared experiences, creative expression, and preserving meaningful moments.
 
-## Product direction
-- **Home:** a calm, photo-first view of recent moments.
-- **Chats:** direct messages, group chats, and communities.
-- **Create:** capture and share photos and videos.
-- **Memories:** a chronological archive with albums and On This Day.
-- **Studio:** creative editing, reusable presets, and filters.
-- **Profile:** personal journal, connections, and privacy settings.
+## Current app foundation
+- Next.js App Router + React + TypeScript
+- Responsive cinematic dark dashboard
+- LUMO navigation shell and brand system
+- Interactive moment cards (like and save)
+- Search across moment titles, places and circles
+- Create-moment preview flow
+- Responsive mobile bottom navigation
+- Placeholder destinations for Chats, Memories, Explore and Profile
 
-## Design language
-Obsidian `#111214`, Graphite `#1B1C20`, Champagne `#E8D7BC`, Bronze `#B98663`, Ivory `#F4F0EA`. Cormorant Garamond for editorial display; Manrope for interface typography. Dark, cinematic, intimate, and photography-first.
+> This is an early frontend preview. Data is currently in client-side state only. Authentication, database persistence, real media uploads, messaging and production privacy controls are not implemented yet.
 
-## Repository status
-Initial Next.js web foundation and product documentation. Backend services, authentication, messaging, media storage, and mobile applications are planned—not yet implemented.
-
-## Getting started
+## Run locally
 ```bash
 npm install
 npm run dev
 ```
-Open http://localhost:3000.
+Visit http://localhost:3000.
 
-See [docs/DEVELOPMENT-ROADMAP.md](docs/DEVELOPMENT-ROADMAP.md) and [docs/PRODUCT-SCOPE.md](docs/PRODUCT-SCOPE.md).
+## Brand system
+- Obsidian `#111214`
+- Graphite `#1B1C20`
+- Champagne `#E8D7BC`
+- Bronze `#B98663`
+- Ivory `#F4F0EA`
+- Cormorant Garamond + Manrope
+
+## Roadmap
+1. Product requirements and design system
+2. Architecture and infrastructure
+3. Database, authentication and backend APIs
+4. Core social features and conversations
+5. Moment uploads and memory archive
+6. LUMO Studio and creative tools
+7. Testing, security and deployment
