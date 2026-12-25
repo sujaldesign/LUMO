@@ -128,18 +128,18 @@ export default function HomePage() {
     <main className={sidebarHidden ? "app-shell sidebar-collapsed" : "app-shell"}>
       {mobileMenu && <button className="sidebar-backdrop" aria-label="Close navigation" onClick={() => { setMobileMenu(false); setSidebarHidden(false); }} />}
       <aside className={mobileMenu ? "sidebar sidebar-open" : "sidebar"}>
-        <a className="brand" href="#" aria-label="LUMO home">
+        <a className="brand" href="#" aria-label="LUMO home" title={sidebarHidden ? "LUMO home" : undefined}>
           <span className="brand-mark"><Aperture size={21} strokeWidth={1.6} /></span>
-          <span>LUMO</span>
+          <span className="brand-word">LUMO</span>
         </a>
         <div className="side-label">YOUR SPACE</div>
         <nav className="side-nav" aria-label="Main navigation">
           {navItems.map(({ label, icon: Icon, badge }) => (
-            <button key={label} className={active === label ? "nav-item active" : "nav-item"} onClick={() => { setActive(label); setMobileMenu(false); }}>
+            <button key={label} title={sidebarHidden ? label : undefined} aria-label={label} className={active === label ? "nav-item active" : "nav-item"} onClick={() => { setActive(label); setMobileMenu(false); }}>
               <Icon size={18} strokeWidth={1.7} /><span>{label}</span>{badge && <small>{badge}</small>}
             </button>
           ))}
-          <button className="nav-item" onClick={() => { setCreateOpen(true); setMobileMenu(false); }}>
+          <button className="nav-item" title={sidebarHidden ? "Create a moment" : undefined} aria-label="Create a moment" onClick={() => { setCreateOpen(true); setMobileMenu(false); }}>
             <Plus size={18} strokeWidth={1.7} /><span>Create a moment</span>
           </button>
         </nav>
@@ -153,7 +153,7 @@ export default function HomePage() {
 
       <section className="main-area">
         <header className="topbar">
-          <button className="menu-toggle icon-button" aria-label="Toggle navigation" aria-expanded={mobileMenu || !sidebarHidden} onClick={() => { setSidebarHidden((value) => !value); setMobileMenu((value) => !value); }}><Menu size={19}/></button>
+          <button className="menu-toggle icon-button" aria-label={sidebarHidden || mobileMenu ? "Expand navigation" : "Collapse navigation"} aria-expanded={mobileMenu || !sidebarHidden} onClick={() => { if (window.matchMedia("(max-width: 700px)").matches) { setMobileMenu((value) => !value); } else { setSidebarHidden((value) => !value); } }}><Menu size={19}/></button>
           <div className="breadcrumb">YOUR SPACE <span>/</span> <b>{active.toUpperCase()}</b></div>
           <div className="top-actions">
             <button className="icon-button" aria-label="Search moments" onClick={() => setSearchOpen(!searchOpen)}><Search size={18}/></button>
