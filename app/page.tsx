@@ -108,7 +108,7 @@ export default function HomePage() {
 
       <section className="main-area">
         <header className="topbar">
-          <button className="mobile-menu icon-button" aria-label="Toggle navigation" onClick={() => { setSidebarHidden((value) => !value); setMobileMenu((value) => !value); }}><Menu size={19}/></button>
+          <button className="menu-toggle icon-button" aria-label="Toggle navigation" onClick={() => { setSidebarHidden((value) => !value); setMobileMenu((value) => !value); }}><Menu size={19}/></button>
           <div className="breadcrumb">YOUR SPACE <span>/</span> <b>{active.toUpperCase()}</b></div>
           <div className="top-actions">
             <button className="icon-button" aria-label="Search moments" onClick={() => setSearchOpen(!searchOpen)}><Search size={18}/></button>
@@ -199,9 +199,12 @@ export default function HomePage() {
         </section>
       </div>}
       {toast && <div className="toast"><Check size={15}/>{toast}</div>}
-      <nav className="mobile-nav" aria-label="Mobile navigation">
-        {navItems.slice(0, 4).map(({ label, icon: Icon }) => <button key={label} className={active === label ? "mobile-nav-item selected" : "mobile-nav-item"} onClick={() => setActive(label)}><Icon size={19}/><span>{label}</span></button>)}
-        <button className="mobile-nav-item" onClick={() => setCreateOpen(true)}><Plus size={19}/><span>Create</span></button>
+      <nav className="mobile-nav glass-taskbar" aria-label="Primary navigation">
+        <button className={active === "Home" ? "mobile-nav-item selected" : "mobile-nav-item"} onClick={() => setActive("Home")}><Home size={19}/><span>Home</span></button>
+        <button className={active === "Chats" ? "mobile-nav-item selected" : "mobile-nav-item"} onClick={() => setActive("Chats")}><MessageCircle size={19}/><span>Chats</span></button>
+        <button className="mobile-nav-item create-nav" onClick={() => setCreateOpen(true)} aria-label="Capture a moment"><span className="create-nav-icon"><Plus size={21}/></span><span>Capture</span></button>
+        <button className={active === "Memories" ? "mobile-nav-item selected" : "mobile-nav-item"} onClick={() => setActive("Memories")}><CalendarDays size={19}/><span>Memories</span></button>
+        <button className={active === "Profile" ? "mobile-nav-item selected" : "mobile-nav-item"} onClick={() => setActive("Profile")}><Settings2 size={19}/><span>Profile</span></button>
       </nav>
     </main>
   );
