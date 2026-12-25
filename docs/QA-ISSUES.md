@@ -17,11 +17,11 @@ This register distinguishes confirmed implementation gaps from issues verified a
 ## Known product gaps — not bugs in the current preview
 | Priority | Area | Current limitation | Required work |
 |---|---|---|---|
-| High | Authentication | No sign-in, sessions or account identity | Implement secure auth and account lifecycle |
+| High | Authentication | Better Auth registration/sign-in/session foundation is implemented on `backend/chats-foundation`; email verification and password reset are not configured | Connect PostgreSQL, verify auth flows, configure transactional email and abuse protection |
 | High | Data | Moments are in React state and disappear after refresh | Database schema, API and persistence |
 | High | Media | Files use browser object URLs; no durable upload | Object storage, upload validation and processing |
 | High | Privacy | No server-enforced audience or access controls | Authorization, private media URLs and RLS/policy checks |
-| High | Chats | Destination is a placeholder; no messaging transport | Conversations API, WebSockets, delivery/read states |
+| High | Chats | Backend APIs and persistent schema are implemented on `backend/chats-foundation`, but PostgreSQL is not provisioned and the branch is not yet verified end-to-end | Connect PostgreSQL, apply migration, run CI/browser QA; then add realtime transport, delivery/read states |
 | Medium | Memories | Archive, calendar and album workflows are not implemented | Build date/person/place archive and album views |
 | Medium | Explore | Discovery destination is a placeholder | Define private discovery and community rules before implementation |
 | Medium | Profile | Profile destination is a placeholder | Profile editing, connection list and settings |
@@ -31,10 +31,13 @@ This register distinguishes confirmed implementation gaps from issues verified a
 
 ## Verification status
 - Repository source inspected through GitHub.
-- TypeScript/build commands are documented, but were not run in a local checkout during this pass.
+- Backend work is isolated on `backend/chats-foundation`; it has not been merged into `main`.
+- PostgreSQL is not yet connected; `DATABASE_URL` is still required before the API can persist data.
+- A GitHub Actions workflow was added for Prisma validation, typecheck and build, but no run result has been observed yet.
+- No local TypeScript/build run or browser-level end-to-end test has been completed during this pass.
 - GitHub pushes trigger Vercel production builds.
 - Latest deployment must be checked for READY before treating this source revision as live.
 - Manual desktop/mobile browser testing is still required for viewport-specific interactions, camera permissions and real-device capture behavior.
 
 ## Release gate
-Do not mark the product production-ready until authentication, server-side privacy enforcement, durable media storage, persistent moments, messaging, automated tests, and mobile browser QA are complete.
+Do not mark the product production-ready until PostgreSQL provisioning/migrations, authentication verification, server-side privacy enforcement, durable media storage, persistent moments, realtime messaging, automated tests, and mobile browser QA are complete.
