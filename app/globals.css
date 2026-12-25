@@ -169,3 +169,59 @@
  .topbar{justify-content:flex-start}
  .header-brand{font-size:15px;margin-right:14px}
 }
+
+
+/* Capture modal: mobile-safe scrolling and always-reachable share action */
+.modal-backdrop{
+  z-index:40;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.create-modal{
+  position:relative;
+  max-height:calc(100dvh - 40px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:#625747 transparent;
+}
+.selected-media img,.selected-media video{max-height:180px}
+.publish-button{
+  position:sticky;
+  bottom:0;
+  z-index:2;
+  margin-top:12px;
+  box-shadow:0 -10px 20px rgba(28,28,32,.9);
+}
+.publish-button:disabled{
+  opacity:.48;
+  cursor:not-allowed;
+  transform:none;
+}
+@media(max-width:700px){
+  .modal-backdrop{
+    place-items:start center;
+    padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));
+  }
+  .create-modal{
+    width:100%;
+    max-width:480px;
+    max-height:calc(100dvh - max(24px,env(safe-area-inset-top)) - max(24px,env(safe-area-inset-bottom)));
+    margin:auto 0;
+    padding:20px 18px max(18px,env(safe-area-inset-bottom));
+    border-radius:18px;
+  }
+  .create-modal h2{font-size:29px}
+  .create-modal>p{margin-bottom:16px}
+  .capture-options{margin:14px 0}
+  .capture-choice{min-height:68px}
+  .selected-media img,.selected-media video{max-height:145px}
+  .publish-button{
+    min-height:48px;
+    padding:14px;
+    border-radius:10px;
+    font-size:11px;
+  }
+}
