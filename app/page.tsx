@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Aperture, ArrowRight, ArrowUpRight, Bell, Bookmark, CalendarDays, Camera,
-  Check, ChevronDown, Compass, Heart, Home, ImagePlus, Menu, MessageCircle,
-  MoreHorizontal, Plus, Search, Settings2, Sparkles, Users, UserRound, WandSparkles, X
+  Check, Compass, Heart, Home, ImagePlus, Menu, MessageCircle,
+  MoreHorizontal, Plus, Search, Sparkles, Users, UserRound, WandSparkles, X
 } from "lucide-react";
 
 type Moment = {
@@ -145,7 +145,7 @@ export default function HomePage() {
         </nav>
         <div className="sidebar-bottom">
           <div className="upgrade-card"><Sparkles size={16}/><b>A little more room</b><p>Keep every moment close. Your story deserves space.</p><button onClick={() => notify("LUMO Plus is on the roadmap.")}>Explore LUMO Plus <ArrowUpRight size={13}/></button></div>
-          <button className="profile-mini" onClick={() => setActive("Profile")}>
+          <button className="profile-mini" onClick={() => { setActive("Profile"); setMobileMenu(false); }}>
             <span className="user-avatar">K</span><span><b>Your space</b><small>Personal journal</small></span><MoreHorizontal size={18}/>
           </button>
         </div>
