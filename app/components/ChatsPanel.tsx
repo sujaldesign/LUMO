@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft, ArrowUpRight, Check, Copy, Link2, MessageCircle, MoreHorizontal,
   Plus, Search, Send, Users, X, UserRoundPlus, MessagesSquare, ShieldCheck
@@ -31,6 +31,8 @@ function makeInviteCode() {
 }
 
 export default function ChatsPanel({ notify }: { notify: (message: string) => void }) {
+  const notifyRef = useRef(notify);
+  notifyRef.current = notify;
   const [chats, setChats] = useState<ChatRecord[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [filter, setFilter] = useState<"all" | "direct" | "group">("all");
@@ -52,17 +54,17 @@ export default function ChatsPanel({ notify }: { notify: (message: string) => vo
         if (Array.isArray(parsed)) setChats(parsed.filter((item) => item && typeof item.id === "string" && (item.type === "direct" || item.type === "group")));
       }
     } catch {
-      notify("Saved chats could not be loaded. You can still create new ones.");
+      notifyRef.current("Saved chats could not be loaded. You can still create new ones.");
     } finally {
       setLoaded(true);
     }
-  }, [notify]);
+  }, []);
 
   useEffect(() => {
     if (!loaded) return;
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(chats)); }
-    catch { notify("Browser storage is unavailable. Chats will last for this session."); }
-  }, [chats, loaded, notify]);
+    catch { notifyRef.current("Browser storage is unavailable. Chats will last for this session."); }
+  }, [chats, loaded]);
 
   const filteredChats = useMemo(() => chats
     .filter((chat) => filter === "all" || chat.type === filter)
