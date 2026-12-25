@@ -168,6 +168,7 @@ export default function HomePage() {
               <span className="eyebrow">A NEW CHAPTER</span>
               <h1>{active === "Chats" ? "Closer, even from afar." : active === "Memories" ? "Every moment has a place." : active === "Explore" ? "Find your kind of people." : "Your story, your space."}</h1>
               <p>{active === "Chats" ? "Your conversations, group chats and communities will live here." : active === "Memories" ? "A timeline of the moments you choose to keep. Always yours to revisit." : active === "Explore" ? "Discover shared interests, creative circles and little communities." : "Your personal journal, saved moments and account settings."}</p>
+              {active === "Chats" && <button className="capture-button" onClick={() => notify("New chat setup will be connected when messaging is implemented.")}><Plus size={16}/> New chat</button>}
               <span className="coming-soon">COMING INTO FOCUS</span>
               <button className="capture-button" onClick={() => setActive("Home")}>Back to your home <ArrowRight size={15}/></button>
             </section>
