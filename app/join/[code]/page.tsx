@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import { ArrowUpRight, Check, Link2, Users } from "lucide-react";
 
 type StoredGroup = { id: string; type: "direct" | "group"; name: string; description?: string; members: string[]; inviteCode?: string };
 
-export default function JoinGroupPage({ params }: { params: { code: string } }) {
+export default function JoinGroupPage() {
+  const params = useParams<{ code: string }>();
   const [group, setGroup] = useState<StoredGroup | null>(null);
   const [joined, setJoined] = useState(false);
   const [checked, setChecked] = useState(false);
