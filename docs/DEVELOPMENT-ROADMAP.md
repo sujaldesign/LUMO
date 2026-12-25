@@ -20,10 +20,10 @@ Every phase must include implementation, verification, issue resolution, and doc
 ## Phase 05 — Initial frontend checklist
 - [x] Next.js App Router + TypeScript setup
 - [x] LUMO visual foundation
-- [x] Responsive desktop and mobile navigation
+- [x] Responsive desktop and mobile navigation\n- [x] Floating glass bottom navigation dock\n- [x] Collapsible sidebar and mobile drawer backdrop\n- [x] Capture modal keyboard close and scroll lock\n- [x] Browser-local persistence for likes and saves
 - [x] Home dashboard and moment cards
 - [x] Search, like, save and create-preview interactions
-- [ ] Persist moments in a backend
+- [ ] Persist moments and media in a backend
 - [ ] Add route-level pages for all destinations
 - [ ] Add automated tests and accessibility review
 
