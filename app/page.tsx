@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import ChatsPanel from "./components/ChatsPanel";
 import {
   Aperture, ArrowRight, ArrowUpRight, Bell, Bookmark, CalendarDays, Camera,
   Check, Heart, Home, ImagePlus, MessageCircle,
@@ -171,6 +172,8 @@ export default function HomePage() {
                 <div className="on-this-day"><div><span className="eyebrow">FROM THE ARCHIVE</span><h3>A year ago, today.</h3><p>Your memories are better when revisited.</p><button onClick={() => setActive("Memories")}>Visit the archive <ArrowRight size={13}/></button></div><div className="archive-thumb"><CalendarDays size={22}/><span>DEC 25</span></div></div>
               </section>
             </>
+          ) : active === "Chats" ? (
+            <ChatsPanel notify={notify} />
           ) : (
             <section className="section-placeholder">
               <div className="placeholder-symbol">{active === "Chats" ? <MessageCircle/> : active === "Memories" ? <CalendarDays/> : active === "Explore" ? <Compass/> : <UserRound/>}</div>
