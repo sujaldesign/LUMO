@@ -74,6 +74,7 @@ export default function HomePage() {
       window.localStorage.setItem("lumo:saved-moments", JSON.stringify(saved));
     } catch {
       // Browser storage can be disabled or full; keep interactions in memory.
+    }
   }, [liked, saved, preferencesLoaded]);
 
   useEffect(() => {
