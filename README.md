@@ -9,7 +9,7 @@ A private, memories-first social platform for conversations, shared experiences,
 - Floating glass navigation dock: Home, Chats, Capture, Memories and Profile
 - Home dashboard with seeded example moments
 - Editable member profile with display name, username, bio, location and profile image URL
-- Private, database-backed personal memories timeline with date, place, mood and notes
+- Private, database-backed personal memories timeline with GPS/map pins, optional public map sharing, date, place, custom feelings and notes
 - Search across moment titles, places and notes
 - Like and save interactions persisted in browser local storage
 - Capture modal with phone-camera file input and gallery fallback
