@@ -7,10 +7,37 @@ if (!process.env.BETTER_AUTH_SECRET) {
   throw new Error("BETTER_AUTH_SECRET is required to initialize authentication.");
 }
 
+function getConfiguredOrigins() {
+  return [
+    process.env.BETTER_AUTH_URL,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+    process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : undefined,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : undefined,
+  ].filter((value): value is string => Boolean(value));
+}
+
+function isLumoVercelOrigin(value: string) {
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === "https:" &&
+      url.port === "" &&
+      url.username === "" &&
+      url.password === "" &&
+      url.hostname.startsWith("lumo-") &&
+      url.hostname.endsWith("-lohakaresujal07-2044.vercel.app")
+    );
+  } catch {
+    return false;
+  }
+}
+
 export const auth = betterAuth({
   appName: "LUMO",
-  // Resolve the public host per request so Preview deployments and the branch alias
-  // use their own origin instead of inheriting the production base URL.
+  // The branch alias and unique Vercel deployment URL are different hosts.
+  // Resolve each request against the allowlisted LUMO deployment namespace.
   baseURL: {
     allowedHosts: [
       "localhost:3000",
@@ -19,7 +46,6 @@ export const auth = betterAuth({
       ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
         ? [process.env.VERCEL_PROJECT_PRODUCTION_URL]
         : []),
-      // Restrict preview hosts to this LUMO Vercel project/team namespace.
       "lumo-*-lohakaresujal07-2044.vercel.app",
     ],
     protocol: process.env.NODE_ENV === "development" ? "http" : "https",
@@ -31,12 +57,16 @@ export const auth = betterAuth({
           ? `https://${process.env.VERCEL_URL}`
           : "http://localhost:3000"),
   },
-  // Trust only the exact production and Vercel deployment origins for this project.
-  trustedOrigins: [
-    ...(process.env.BETTER_AUTH_URL ? [process.env.BETTER_AUTH_URL] : []),
-    ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
-    ...(process.env.VERCEL_BRANCH_URL ? [`https://${process.env.VERCEL_BRANCH_URL}`] : []),
-  ],
+  // Approve the actual request Origin only when it belongs to this LUMO Vercel
+  // project namespace. Also retain explicitly configured canonical/deployment URLs.
+  trustedOrigins: async (request) => {
+    const configured = getConfiguredOrigins();
+    const requestOrigin = request?.headers.get("origin");
+    if (requestOrigin && isLumoVercelOrigin(requestOrigin)) {
+      configured.push(requestOrigin);
+    }
+    return configured;
+  },
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: {
     enabled: true,
