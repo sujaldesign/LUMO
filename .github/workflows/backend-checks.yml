@@ -21,6 +21,7 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - run: npm audit --audit-level=high
       - run: npx prisma validate
       - run: npx prisma generate
       - run: npm run typecheck
