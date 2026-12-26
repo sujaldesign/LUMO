@@ -19,7 +19,7 @@ if (isLumoPreview && migrationsExplicitlyAllowed) {
   // The branch-scoped DATABASE_URL1 was created specifically for this Preview
   // branch. Fail closed rather than migrating the integration-managed URL.
   const branchDatabaseUrl = process.env.DATABASE_URL1;
-  if (!branchDatabaseUrl || !/^postgres(?:ql)?:\\/\\//i.test(branchDatabaseUrl)) {
+  if (!branchDatabaseUrl || !/^postgres(?:ql)?:\/\//i.test(branchDatabaseUrl)) {
     throw new Error("DATABASE_URL1 must be a valid PostgreSQL connection string before LUMO Preview migrations can run; refusing to touch the shared DATABASE_URL.");
   }
   process.env.DATABASE_URL = branchDatabaseUrl;
