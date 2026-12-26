@@ -10,7 +10,9 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "postinstall": "prisma generate",
+    "vercel-build": "node scripts/vercel-build.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
@@ -18,13 +20,27 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "@prisma/client": "^6.19.0",
-    "better-auth": "^1.7.0"
+    "better-auth": "^1.7.0",
+    "@better-auth/prisma-adapter": "^1.7.0",
+    "leaflet": "^1.9.4",
+    "react-leaflet": "^5.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "typescript": "^5.7.0",
-    "prisma": "^6.19.0"
+    "prisma": "^6.19.0",
+    "@types/leaflet": "^1.9.20"
+  },
+  "allowScripts": {
+    "@prisma/client": true,
+    "@prisma/engines": true,
+    "prisma": true
+  },
+  "overrides": {
+    "postcss": "^8.5.23",
+    "deepmerge-ts": "^8.0.3",
+    "effect": "^3.22.1"
   }
 }

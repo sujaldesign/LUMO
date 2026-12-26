@@ -18,7 +18,7 @@ type Conversation = {
   messages: ApiMessage[];
   updatedAt: string;
 };
-type Invite = { url: string; expiresAt: string; maxUses: number };
+type Invite = { id: string; url: string; expiresAt: string; maxUses: number };
 
 async function readError(response: Response) {
   try {
@@ -190,6 +190,21 @@ export default function ChatsPanel({ notify }: { notify: (message: string) => vo
     }
   }
 
+  async function revokeInvite() {
+    if (!selected || !invite) return;
+    try {
+      const response = await fetch(`/api/groups/${selected.id}/invites`, {
+        method: "DELETE", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ inviteId: invite.id }),
+      });
+      if (!response.ok) throw new Error(await readError(response));
+      setInvite(null);
+      notify("Invitation link revoked.");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Unable to revoke this invitation.");
+    }
+  }
+
   async function copyInvite() {
     if (!invite) return;
     try {
@@ -279,7 +294,7 @@ export default function ChatsPanel({ notify }: { notify: (message: string) => vo
         </section>
       </div>
 
-      {invite && <div className="invite-card"><div className="invite-card-icon"><Link2 size={17}/></div><div className="invite-card-copy"><b>Secure group invitation created</b><span>Expires {new Date(invite.expiresAt).toLocaleString()} · Up to {invite.maxUses} joins</span><input readOnly value={invite.url} onFocus={(event) => event.currentTarget.select()} aria-label="Generated group invitation link"/></div><button className="chat-primary-button" onClick={() => void copyInvite()}><Copy size={14}/> Copy link</button><button className="chat-icon-action" aria-label="Dismiss invitation link" onClick={() => setInvite(null)}><X size={16}/></button></div>}
+      {invite && <div className="invite-card"><div className="invite-card-icon"><Link2 size={17}/></div><div className="invite-card-copy"><b>Secure group invitation created</b><span>Expires {new Date(invite.expiresAt).toLocaleString()} · Up to {invite.maxUses} joins</span><input readOnly value={invite.url} onFocus={(event) => event.currentTarget.select()} aria-label="Generated group invitation link"/></div><button className="chat-primary-button" onClick={() => void copyInvite()}><Copy size={14}/> Copy link</button><button className="chat-secondary-button invite-revoke-button" onClick={() => void revokeInvite()}>Revoke</button><button className="chat-icon-action" aria-label="Dismiss invitation link" onClick={() => setInvite(null)}><X size={16}/></button></div>}
 
       {modal && <div className="chat-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setModal(null); }}>
         <section className="chat-modal" role="dialog" aria-modal="true" aria-labelledby="chat-modal-title">

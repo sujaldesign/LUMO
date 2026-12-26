@@ -2,7 +2,7 @@
 
 ## Status
 
-This branch introduces the first persistent backend foundation for LUMO Chats. It is not production-operational until a PostgreSQL database is connected, the migration is applied, and CI/build checks pass.
+This branch introduces the first persistent backend foundation for LUMO Chats. The current Preview deployment reaches PostgreSQL, but signup logs show Prisma `P2021`: the active database is missing `public.user`. The migration must be applied to a branch-scoped development database before chat/auth flows can be considered operational.
 
 ## Architecture
 
@@ -17,7 +17,8 @@ This branch introduces the first persistent backend foundation for LUMO Chats. I
 
 ## Data model
 
-- `User`, `Session`, `Account`, `Verification`: Better Auth identity and session records.
+- `User`, `Session`, `Account`, `Verification`: Better Auth identity and session records, with optional profile bio and location.
+- `Memory`: private, user-owned memory entries with a title, note, mood, location and date; deleting a user cascades to their memories.
 - `Conversation`: direct or group conversation metadata.
 - `ConversationMember`: membership and role (owner/admin/member).
 - `Message`: durable message content, sender and timestamps.
@@ -30,12 +31,16 @@ Direct conversations use a stable, sorted user-pair key to prevent duplicate one
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/api/health` | Database connectivity check |
+| GET/PATCH | `/api/profile` | Read and update the signed-in user's profile |
+| GET/POST | `/api/memories` | List and create private memories |
+| DELETE | `/api/memories/:id` | Delete an owned memory |
 | GET | `/api/users/search?q=` | Search registered LUMO members |
 | GET | `/api/conversations` | List the signed-in user's conversations |
 | POST | `/api/conversations` | Create/open a direct chat or create a group |
 | GET | `/api/conversations/:id/messages` | Read messages for a member |
 | POST | `/api/conversations/:id/messages` | Send a message as the signed-in user |
 | POST | `/api/groups/:id/invites` | Create a secure group invitation |
+| DELETE | `/api/groups/:id/invites` | Revoke a group invitation as an owner/admin |
 | GET | `/api/invites/:token` | Read valid invitation details |
 | POST | `/api/invites/:token` | Join a group using an invitation |
 | GET/POST | `/api/auth/*` | Better Auth handlers |
@@ -46,11 +51,11 @@ All conversation and message APIs require an authenticated session. Message and 
 
 Create local `.env` from `.env.example` and configure:
 
-- `DATABASE_URL`: PostgreSQL connection string. Use the provider's pooled URL for serverless runtime.
+- `DATABASE_URL`: PostgreSQL connection string. Use the provider's pooled URL for serverless runtime. For this branch's Vercel Preview, use a Preview environment variable scoped specifically to Git branch `backend/chats-foundation`, pointing to Neon branch `lumo-development`. Do not migrate against the integration-managed Preview/Production connection.
 - `BETTER_AUTH_SECRET`: a unique, private random secret of at least 32 bytes.
-- `BETTER_AUTH_URL`: local origin for development; canonical LUMO production URL in production. Leave it unset for Vercel Preview so Better Auth can infer the preview origin.
+- `BETTER_AUTH_URL`: local origin for development; canonical LUMO production URL in production. Preview deployments derive their origin from Vercel's `VERCEL_URL`.
 
-A Neon PostgreSQL database can be provisioned from the Vercel Marketplace and connected to the LUMO project. Ensure `DATABASE_URL` is available to Development, Preview and Production as appropriate. Never commit real credentials.
+A Neon PostgreSQL database can be provisioned from the Vercel Marketplace and connected to the LUMO project. Keep the existing integration-managed Preview/Production variables unchanged. The current `DATABASE_URL` integration record is shared with Preview and Production; create a separate branch-scoped Preview `DATABASE_URL` for `backend/chats-foundation` using the existing `lumo-development` connection, plus the branch-scoped migration opt-in flag. This branch-only override takes precedence for the feature preview. Keep the Production database untouched. Never commit real credentials.
 
 ## Local setup
 
@@ -68,8 +73,9 @@ For creating a new local migration after editing the schema, use `npm run db:mig
 
 ## Current limitations / next steps
 
-1. Connect a real PostgreSQL provider and add `DATABASE_URL` to Vercel.
-2. Apply the checked-in migration and verify `GET /api/health`.
+1. Add branch-scoped Preview variables `DATABASE_URL` (the existing Neon `lumo-development` connection) and `LUMO_ALLOW_PREVIEW_MIGRATIONS=true` for Git branch `backend/chats-foundation`; preserve the integration-managed Preview/Production variables.
+2. Apply the checked-in migrations (including `20261226190000_profile_memories`) and verify `GET /api/health`.
+3. Verify profile GET/PATCH and private memory GET/POST/DELETE against two separate user accounts.
 3. Complete CI/build and browser-level verification.
 4. Add email verification and password reset delivery before public launch.
 5. Add invitation revocation controls, member management, read receipts, pagination and moderation.

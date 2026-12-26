@@ -1,6 +1,6 @@
 # LUMO QA issue register
 
-Last reviewed: 2026-12-25
+Last reviewed: 2026-12-26
 
 This register distinguishes confirmed implementation gaps from issues verified as fixed. A successful Vercel build confirms compilation and deployment only; it does not prove every interaction has passed browser-level testing.
 
@@ -32,12 +32,47 @@ This register distinguishes confirmed implementation gaps from issues verified a
 ## Verification status
 - Repository source inspected through GitHub.
 - Backend work is isolated on `backend/chats-foundation`; it has not been merged into `main`.
-- PostgreSQL is not yet connected; `DATABASE_URL` is still required before the API can persist data.
-- A GitHub Actions workflow was added for Prisma validation, typecheck and build, but no run result has been observed yet.
+- The current Preview deployment can reach PostgreSQL, but its active database is missing the Prisma schema (`public.user` does not exist; observed Prisma `P2021` during signup). The Preview `DATABASE_URL` is currently integration-managed for both Preview and Production; do not apply migrations to it until a branch-scoped development database is configured.
+- GitHub Actions run 24 passed on commit `446c9b4` (Prisma validation/generation, TypeScript typecheck and Next.js build). A new dependency-audit gate is being added.
 - No local TypeScript/build run or browser-level end-to-end test has been completed during this pass.
 - GitHub pushes trigger Vercel production builds.
-- Latest deployment must be checked for READY before treating this source revision as live.
+- Deployment `dpl_HqqsEq83ZWRRskKnpKAx68jvZVye` is READY on the Preview branch. Runtime logs confirmed signup fails because the active database has no `public.user` table.
 - Manual desktop/mobile browser testing is still required for viewport-specific interactions, camera permissions and real-device capture behavior.
 
 ## Release gate
 Do not mark the product production-ready until PostgreSQL provisioning/migrations, authentication verification, server-side privacy enforcement, durable media storage, persistent moments, realtime messaging, automated tests, and mobile browser QA are complete.
+
+
+## Profile and memories implementation (2026-12-26)
+- [x] Added optional profile bio and location fields to the Prisma User model.
+- [x] Added a user-owned Memory model with cascade deletion and a timeline index.
+- [x] Added authenticated profile GET/PATCH endpoints with input validation and username uniqueness handling.
+- [x] Added authenticated memory GET/POST and owner-only DELETE endpoints.
+- [x] Replaced the Profile and Memories placeholder destinations with functional panels.
+- [ ] Apply the new Prisma migration to the branch-scoped development database and verify all CRUD flows.
+- [ ] Add durable photo/video upload and media processing; current memory entries are text and metadata only.
+- [ ] Run browser-level responsive QA on desktop and mobile.
+
+
+## Geotagged memories and public place map (2026-12-26)
+- [x] Added latitude/longitude and opt-in public visibility fields to Memory.
+- [x] Added migration for geotags, public map visibility and map lookup index.
+- [x] Added GPS current-location capture using browser geolocation permission.
+- [x] Added interactive OpenStreetMap picker; tapping the map sets the exact pin.
+- [x] Added public map endpoint that returns only explicitly shared memories with coordinates; private memories are excluded.
+- [x] Added per-memory public/private sharing control; new memories default to private.
+- [x] Added preset feelings and a custom feeling input.
+- [ ] Apply migrations to the isolated Development database before testing persistence.
+- [ ] Add durable photo/video uploads and show attached media in map place cards; existing Memory records currently have text/metadata only.
+- [ ] Complete CI, mobile browser GPS permission tests, and public/private access integration tests.
+
+## Preview deployment and database isolation update (2026-12-26)
+- [x] Deployed the latest frontend and application routes to a Vercel Preview deployment.
+- [x] Verified the home, sign-in and sign-up pages return HTTP 200 through the protected-deployment share link.
+- [x] Added Preview-only database routing through the branch-scoped `DATABASE_URL1`; Preview does not fall back to the integration-managed `DATABASE_URL` shared with Production.
+- [x] Added fail-closed PostgreSQL URL validation before Preview migrations.
+- [x] Kept `LUMO_ALLOW_PREVIEW_MIGRATIONS=false` while the branch-scoped URL is invalid; no migrations were applied to the shared Preview/Production database.
+- [ ] Replace the value of the Vercel Preview branch variable `DATABASE_URL1` with a valid Neon PostgreSQL connection string beginning with `postgresql://` or `postgres://`. Do not paste the secret into chat or source control.
+- [ ] After validating the branch URL, enable `LUMO_ALLOW_PREVIEW_MIGRATIONS=true` for the `backend/chats-foundation` Preview branch and redeploy to apply the Prisma migrations to that branch database.
+- [ ] Verify registration, sign-in, chats, profile and memories CRUD against the migrated branch database.
+- [ ] Complete real-device/mobile browser QA. The share link provides access to the Preview UI; it does not bypass LUMO account authentication or activate database-backed features.
