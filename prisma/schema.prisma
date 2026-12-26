@@ -157,6 +157,8 @@ model Memory {
   title     String   @db.VarChar(100)
   note      String?  @db.VarChar(1000)
   location  String?  @db.VarChar(120)
+  placeId   String?  @db.VarChar(255)
+  placeType String?  @db.VarChar(80)
   mood      String?  @db.VarChar(32)
   latitude  Float?
   longitude Float?
