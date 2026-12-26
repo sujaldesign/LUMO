@@ -517,3 +517,13 @@
 .memory-entry-copy>div span{display:flex;align-items:center;gap:5px;color:#8d8990;font-size:8px}
 .memories-footnote{text-align:center;font-size:8px;letter-spacing:1.3px;color:#66636a;margin:27px 0 0}
 @media(max-width:700px){.profile-hero,.memories-hero{align-items:flex-start}.profile-hero-avatar{width:76px;height:76px;flex-basis:76px}.profile-hero-avatar>span{font-size:35px}.profile-stats>div{padding:0 9px}.profile-stats span{font-size:7px;letter-spacing:.8px}.profile-stats b{font-size:11px}.profile-form-grid{grid-template-columns:1fr}.profile-full{grid-column:auto}.profile-form-heading{align-items:flex-start}.profile-private{font-size:8px}.profile-form-footer{align-items:flex-start;flex-direction:column}.memory-form-grid{grid-template-columns:1fr}.memory-entry{grid-template-columns:48px minmax(0,1fr);gap:10px}.memory-date b{font-size:25px}.memory-entry-card{grid-template-columns:95px minmax(0,1fr)}.memory-entry-art{min-height:125px;padding:8px}.memory-entry-copy{padding:12px}.memory-entry-copy h3{font-size:19px}.memories-total{min-width:70px}.memories-total b{font-size:34px}}
+
+
+/* Profile picture picker */
+.profile-hero-avatar{position:relative;overflow:visible}
+.profile-avatar-edit{position:absolute;right:-4px;bottom:-4px;width:33px;height:33px;border:3px solid var(--bg);border-radius:50%;display:grid;place-items:center;background:var(--champagne);color:#29231e;box-shadow:0 3px 12px #0008;transition:transform .18s,background .18s}
+.profile-avatar-edit:hover{transform:scale(1.08);background:#f2e5d2}
+.profile-avatar-edit:disabled{opacity:.65;cursor:wait}
+.profile-avatar-file{display:none!important}
+.avatar-spinner{width:13px;height:13px;border:2px solid #76695755;border-top-color:#29231e;border-radius:50%;animation:avatar-spin .7s linear infinite}
+@keyframes avatar-spin{to{transform:rotate(360deg)}}
