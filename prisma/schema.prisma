@@ -158,6 +158,9 @@ model Memory {
   note      String?  @db.VarChar(1000)
   location  String?  @db.VarChar(120)
   mood      String?  @db.VarChar(32)
+  latitude  Float?
+  longitude Float?
+  isPublic  Boolean  @default(false)
   happenedAt DateTime @default(now())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
