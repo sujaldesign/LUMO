@@ -7,8 +7,18 @@ import MemoriesPanel from "./components/MemoriesPanel";
 import {
   Aperture, ArrowRight, ArrowUpRight, Bell, Bookmark, CalendarDays, Camera,
   Check, Heart, Home, ImagePlus, MessageCircle,
-  MoreHorizontal, Plus, Search, Compass, Sparkles, Users, UserRound, WandSparkles, X
+  MoreHorizontal, Plus, Search, Compass, Sparkles, Users, UserRound, WandSparkles, X, Palette
 } from "lucide-react";
+
+type ThemeKey = "ember" | "aurora" | "ocean" | "rose" | "lavender" | "sunlit";
+const themePresets: { id: ThemeKey; name: string; vibe: string; swatch: string }[] = [
+  { id: "ember", name: "Ember", vibe: "Warm · cinematic", swatch: "linear-gradient(135deg,#b98663,#e8d7bc)" },
+  { id: "aurora", name: "Aurora", vibe: "Fresh · atmospheric", swatch: "linear-gradient(135deg,#56b6a4,#a8e6cf)" },
+  { id: "ocean", name: "Ocean", vibe: "Calm · focused", swatch: "linear-gradient(135deg,#4f8ecb,#a7c8f0)" },
+  { id: "rose", name: "Rose", vibe: "Soft · expressive", swatch: "linear-gradient(135deg,#c47b91,#f0c4cf)" },
+  { id: "lavender", name: "Lavender", vibe: "Dreamy · creative", swatch: "linear-gradient(135deg,#8f82c9,#c9c0f1)" },
+  { id: "sunlit", name: "Sunlit", vibe: "Bright · optimistic", swatch: "linear-gradient(135deg,#c69b4f,#f2d99c)" },
+];
 
 type Moment = {
   id: number;
@@ -39,6 +49,9 @@ export default function HomePage() {
   const [caption, setCaption] = useState("");
   const [toast, setToast] = useState("");
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
+  const [theme, setTheme] = useState<ThemeKey>("ember");
+  const [motionEnabled, setMotionEnabled] = useState(true);
+  const [themeOpen, setThemeOpen] = useState(false);
 
   useEffect(() => {
     const requestedView = new URLSearchParams(window.location.search).get("view");
@@ -49,6 +62,10 @@ export default function HomePage() {
     try {
       const storedLikes = window.localStorage.getItem("lumo:liked-moments");
       const storedSaves = window.localStorage.getItem("lumo:saved-moments");
+      const storedTheme = window.localStorage.getItem("lumo:theme");
+      const storedMotion = window.localStorage.getItem("lumo:motion");
+      if (storedTheme && themePresets.some((preset) => preset.id === storedTheme)) setTheme(storedTheme as ThemeKey);
+      if (storedMotion !== null) setMotionEnabled(storedMotion === "true");
       if (storedLikes) {
         const parsed = JSON.parse(storedLikes) as unknown;
         if (Array.isArray(parsed)) setLiked(parsed.filter((id): id is number => Number.isInteger(id)));
@@ -73,6 +90,25 @@ export default function HomePage() {
       // Browser storage can be disabled or full; keep interactions in memory.
     }
   }, [liked, saved, preferencesLoaded]);
+
+  useEffect(() => {
+    if (!preferencesLoaded) return;
+    try {
+      window.localStorage.setItem("lumo:theme", theme);
+      window.localStorage.setItem("lumo:motion", String(motionEnabled));
+    } catch {
+      // Keep the selected appearance for this session if storage is unavailable.
+    }
+  }, [theme, motionEnabled, preferencesLoaded]);
+
+  useEffect(() => {
+    if (!themeOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setThemeOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [themeOpen]);
 
   useEffect(() => {
     if (!createOpen) return;
@@ -122,18 +158,37 @@ export default function HomePage() {
   }
 
   return (
-    <main className="app-shell">
+    <main className="app-shell" data-theme={theme} data-motion={motionEnabled ? "on" : "off"}>
       <section className="main-area">
         <header className="topbar">
           <a className="header-brand" href="#" onClick={(event) => { event.preventDefault(); setActive("Home"); }}>LUMO</a>
           <div className="breadcrumb"><b>{active.toUpperCase()}</b></div>
           <div className="top-actions">
             <button className="icon-button" aria-label="Search moments" onClick={() => setSearchOpen(!searchOpen)}><Search size={18}/></button>
+            <button className={themeOpen ? "icon-button theme-trigger active" : "icon-button theme-trigger"} aria-label="Customize appearance" aria-expanded={themeOpen} onClick={() => setThemeOpen((open) => !open)}><Palette size={18}/></button>
             <button className="icon-button notification" aria-label="Notifications" onClick={() => notify("You're all caught up.")}><Bell size={18}/><i/></button>
             <button className="top-avatar" aria-label="Open profile" onClick={() => setActive("Profile")}>K</button>
           </div>
         </header>
 
+        {themeOpen && <section className="theme-studio" aria-label="Appearance settings">
+          <div className="theme-studio-heading">
+            <div><span className="eyebrow">MAKE IT YOURS</span><h2>Choose your vibe</h2><p>Your look, saved on this device.</p></div>
+            <button type="button" aria-label="Close appearance settings" onClick={() => setThemeOpen(false)}><X size={17}/></button>
+          </div>
+          <div className="theme-preset-grid">
+            {themePresets.map((preset) => <button type="button" key={preset.id} className={theme === preset.id ? "theme-preset selected" : "theme-preset"} aria-pressed={theme === preset.id} onClick={() => setTheme(preset.id)}>
+              <span className="theme-swatch" style={{ background: preset.swatch }} />
+              <span className="theme-preset-copy"><b>{preset.name}</b><small>{preset.vibe}</small></span>
+              {theme === preset.id && <Check size={15}/>}
+            </button>)}
+          </div>
+          <div className="theme-studio-footer">
+            <div><b>Moving atmosphere</b><small>Slow animated gradient in the background</small></div>
+            <button type="button" role="switch" aria-checked={motionEnabled} className={motionEnabled ? "motion-switch on" : "motion-switch"} onClick={() => setMotionEnabled((enabled) => !enabled)}><span/></button>
+          </div>
+          <button type="button" className="theme-reset" onClick={() => { setTheme("ember"); setMotionEnabled(true); }}>Reset appearance</button>
+        </section>}
         {searchOpen && <div className="search-bar"><Search size={16}/><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a moment, place or note..." /><button onClick={() => { setQuery(""); setSearchOpen(false); }} aria-label="Close search"><X size={16}/></button></div>}
 
         <div className="content">
