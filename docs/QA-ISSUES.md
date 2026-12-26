@@ -65,3 +65,14 @@ Do not mark the product production-ready until PostgreSQL provisioning/migration
 - [ ] Apply migrations to the isolated Development database before testing persistence.
 - [ ] Add durable photo/video uploads and show attached media in map place cards; existing Memory records currently have text/metadata only.
 - [ ] Complete CI, mobile browser GPS permission tests, and public/private access integration tests.
+
+## Preview deployment and database isolation update (2026-12-26)
+- [x] Deployed the latest frontend and application routes to a Vercel Preview deployment.
+- [x] Verified the home, sign-in and sign-up pages return HTTP 200 through the protected-deployment share link.
+- [x] Added Preview-only database routing through the branch-scoped `DATABASE_URL1`; Preview does not fall back to the integration-managed `DATABASE_URL` shared with Production.
+- [x] Added fail-closed PostgreSQL URL validation before Preview migrations.
+- [x] Kept `LUMO_ALLOW_PREVIEW_MIGRATIONS=false` while the branch-scoped URL is invalid; no migrations were applied to the shared Preview/Production database.
+- [ ] Replace the value of the Vercel Preview branch variable `DATABASE_URL1` with a valid Neon PostgreSQL connection string beginning with `postgresql://` or `postgres://`. Do not paste the secret into chat or source control.
+- [ ] After validating the branch URL, enable `LUMO_ALLOW_PREVIEW_MIGRATIONS=true` for the `backend/chats-foundation` Preview branch and redeploy to apply the Prisma migrations to that branch database.
+- [ ] Verify registration, sign-in, chats, profile and memories CRUD against the migrated branch database.
+- [ ] Complete real-device/mobile browser QA. The share link provides access to the Preview UI; it does not bypass LUMO account authentication or activate database-backed features.
