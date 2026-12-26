@@ -1,7 +1,7 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Camera, MapPin, Pencil, Save, ShieldCheck, UserRound, X } from "lucide-react";
+import { ArrowUpRight, MapPin, Pencil, Save, ShieldCheck, UserRound } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
 type Profile = { id: string; name: string; email: string; username: string | null; image: string | null; bio: string | null; location: string | null; createdAt: string };
@@ -130,7 +130,6 @@ export default function ProfilePanel({ notify }: { notify: (message: string) => 
           </button>
           <input ref={fileInput} className="profile-avatar-file" type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseAvatar} />
         </div>
-        {profile.image && <button className="profile-avatar-remove" type="button" disabled={avatarSaving} onClick={() => void updateAvatar(null)}><X size={12}/> Remove photo</button>}
       </div>
       <div className="profile-stats">
         <div><span>MEMORIES KEPT</span><b>{memoryCount}</b></div>
