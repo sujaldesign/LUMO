@@ -71,3 +71,10 @@ npx prisma validate
 ## Development
 
 See the [development roadmap](docs/DEVELOPMENT-ROADMAP.md).
+
+
+### Global place discovery (Memories)
+
+Memory place search and nearby discovery use the Google Places API (New). Configure `GOOGLE_MAPS_API_KEY` as a server-only environment variable in the LUMO Preview/Development deployment. Enable Places API (New) and restrict the key to the Places API; do not expose it with a `NEXT_PUBLIC_` prefix. The feature provides worldwide place autocomplete, selected-place coordinates/types, and nearby category search around a GPS or manually selected pin. Without the key, place search returns a configuration message while manual map pinning remains available.
+
+Place discovery categories currently include cafes, restaurants, malls, parks/gardens, attractions, museums, galleries, libraries, cinemas, hotels, shops, transit hubs and more. Provider coverage and category availability vary by country.
