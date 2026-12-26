@@ -2,7 +2,7 @@
 
 ## Status
 
-This branch introduces the first persistent backend foundation for LUMO Chats. It is not production-operational until a PostgreSQL database is connected, the migration is applied, and CI/build checks pass.
+This branch introduces the first persistent backend foundation for LUMO Chats. The current Preview deployment reaches PostgreSQL, but signup logs show Prisma `P2021`: the active database is missing `public.user`. The migration must be applied to a branch-scoped development database before chat/auth flows can be considered operational.
 
 ## Architecture
 
@@ -47,11 +47,11 @@ All conversation and message APIs require an authenticated session. Message and 
 
 Create local `.env` from `.env.example` and configure:
 
-- `DATABASE_URL`: PostgreSQL connection string. Use the provider's pooled URL for serverless runtime.
+- `DATABASE_URL`: PostgreSQL connection string. Use the provider's pooled URL for serverless runtime. For this branch's Vercel Preview, use a Preview environment variable scoped specifically to Git branch `backend/chats-foundation`, pointing to Neon branch `lumo-development`. Do not migrate against the integration-managed Preview/Production connection.
 - `BETTER_AUTH_SECRET`: a unique, private random secret of at least 32 bytes.
 - `BETTER_AUTH_URL`: local origin for development; canonical LUMO production URL in production. Preview deployments derive their origin from Vercel's `VERCEL_URL`.
 
-A Neon PostgreSQL database can be provisioned from the Vercel Marketplace and connected to the LUMO project. Ensure `DATABASE_URL` is available to Development, Preview and Production as appropriate. Never commit real credentials.
+A Neon PostgreSQL database can be provisioned from the Vercel Marketplace and connected to the LUMO project. Keep the existing integration-managed Preview/Production variables unchanged. The current Preview variable is shared with Production; create a separate branch-scoped Preview `DATABASE_URL` for `backend/chats-foundation` using the existing `lumo-development` connection. Keep the Production database untouched. Never commit real credentials.
 
 ## Local setup
 
@@ -69,7 +69,7 @@ For creating a new local migration after editing the schema, use `npm run db:mig
 
 ## Current limitations / next steps
 
-1. Connect a real PostgreSQL provider and add `DATABASE_URL` to Vercel.
+1. Add a branch-scoped Preview `DATABASE_URL` for `backend/chats-foundation` that points to Neon branch `lumo-development`; preserve the integration-managed Preview/Production variable.
 2. Apply the checked-in migration and verify `GET /api/health`.
 3. Complete CI/build and browser-level verification.
 4. Add email verification and password reset delivery before public launch.
