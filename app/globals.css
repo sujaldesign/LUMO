@@ -559,3 +559,20 @@
 .memory-visibility{display:inline-flex;align-items:center;gap:6px;margin-top:11px;padding:7px 9px;border:1px solid #48443d;border-radius:5px;background:#232321;color:var(--champagne);font-size:8px}
 .memory-form-actions>span{font-size:9px}
 @media(max-width:700px){.memory-discover{padding:14px;margin-top:20px}.memory-map-frame{height:280px}.memory-picker-map{height:250px}.public-memory-strip{grid-template-columns:1fr 1fr}.memory-map-heading{align-items:flex-start}.memory-map-heading h2{font-size:23px}.memory-location-tools{align-items:flex-start;flex-direction:column}.memory-form-actions{align-items:flex-start;flex-direction:column}}
+
+
+/* Global place autocomplete and nearby discovery */
+.memory-place-search{position:relative;z-index:8}
+.memory-place-search>small,.memory-nearby>small{font-size:9px;color:var(--muted)}
+.memory-place-results{position:relative;display:grid;max-height:250px;overflow:auto;border:1px solid #51483d;border-radius:8px;background:#202125;box-shadow:0 12px 35px #0008}
+.memory-place-results button{display:grid;gap:5px;padding:11px 13px;border:0;border-bottom:1px solid #38373a;background:transparent;color:var(--ivory);text-align:left}
+.memory-place-results button:last-child{border-bottom:0}
+.memory-place-results button:hover{background:#302c27}
+.memory-place-results button b{font-size:10px;font-weight:650}
+.memory-place-results button small{font-size:8px;color:var(--muted);line-height:1.5}
+.memory-nearby{display:grid;gap:10px;padding:14px;border:1px solid var(--border);border-radius:8px;background:#17181b}
+.memory-nearby>div:first-child p{font-size:9px;color:var(--muted);margin:5px 0 0}
+.memory-nearby-categories{display:flex;flex-wrap:wrap;gap:7px}
+.memory-nearby-categories button{padding:7px 10px;border:1px solid #454047;border-radius:20px;background:#222328;color:#bdb5aa;font-size:8px}
+.memory-nearby-categories button.active,.memory-nearby-categories button:hover{border-color:#8d765d;background:#332d25;color:var(--champagne)}
+@media(max-width:650px){.memory-place-results{max-height:210px}.memory-nearby-categories button{font-size:8px}}
