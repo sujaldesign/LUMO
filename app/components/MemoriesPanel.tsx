@@ -129,7 +129,7 @@ export default function MemoriesPanel({ notify }: { notify: (message: string) =>
         <div className="memory-location-tools"><div><span className="eyebrow">PIN THE PLACE</span><p>Use GPS for your current position, or tap anywhere on the map to drop a precise pin.</p></div><button type="button" className="gps-button" onClick={useGPS} disabled={gpsBusy}><Crosshair size={15}/>{gpsBusy ? "Finding GPS…" : "Use my GPS"}</button></div>
         <label><span>PLACE NAME (OPTIONAL)</span><input value={location} onChange={(event) => setLocation(event.target.value)} maxLength={120} placeholder="Cafe, park, city or venue"/></label>
         <div className="memory-pin-status">{pin ? <><MapPin size={14}/> Pin set: {pin.latitude.toFixed(5)}, {pin.longitude.toFixed(5)}</> : <><MapPin size={14}/> No pin selected yet</>}</div>
-        <div className="memory-picker-map"><MemoryMap memories={[]} onPick={(point) => { setPin(point); setMapCenter([point.latitude, point.longitude]); }} center={mapCenter}/></div>
+        <div className="memory-picker-map"><MemoryMap memories={[]} draftPoint={pin} onPick={(point) => { setPin(point); setMapCenter([point.latitude, point.longitude]); }} center={mapCenter}/></div>
         <div className="memory-form-grid">
           <label><span>WHEN</span><input type="date" value={happenedAt} onChange={(event) => setHappenedAt(event.target.value)} required/></label>
           <label><span>THE FEELING</span><select value={mood} onChange={(event) => setMood(event.target.value)}>{[...feelings,"Other"].map((item) => <option key={item}>{item}</option>)}</select></label>
