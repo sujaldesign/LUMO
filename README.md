@@ -8,6 +8,8 @@ A private, memories-first social platform for conversations, shared experiences,
 - Cinematic dark visual system with responsive layouts
 - Floating glass navigation dock: Home, Chats, Capture, Memories and Profile
 - Home dashboard with seeded example moments
+- Editable member profile with display name, username, bio, location and profile image URL
+- Private, database-backed personal memories timeline with date, place, mood and notes
 - Search across moment titles, places and notes
 - Like and save interactions persisted in browser local storage
 - Capture modal with phone-camera file input and gallery fallback
@@ -16,7 +18,7 @@ A private, memories-first social platform for conversations, shared experiences,
 ## Backend foundation — Chats
 
 The `backend/chats-foundation` branch introduces:
-- PostgreSQL + Prisma data model for users, conversations, memberships, messages and group invitations
+- PostgreSQL + Prisma data model for profiles, private memories, conversations, memberships, messages and group invitations
 - Better Auth email/password registration and secure sessions
 - Authenticated API routes for user search, direct chats, groups and messages
 - Secure group invite links with hashed tokens, expiry and usage limits
@@ -28,7 +30,7 @@ The `backend/chats-foundation` branch introduces:
 ## Important implementation boundaries
 
 This is an actively developed product, not yet a production social network:
-- The backend branch needs a provisioned PostgreSQL database and an applied migration before its API can persist data.
+- Profile and memories APIs require the new Prisma migration to be applied to the branch-scoped development database before they can persist data.
 - Email verification and password-reset email delivery are not configured.
 - Message updates currently use polling; persistent WebSocket delivery is a later step.
 - Home moments are still demo/in-session data and do not yet use durable media uploads.
