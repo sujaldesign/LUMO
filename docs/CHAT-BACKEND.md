@@ -17,7 +17,8 @@ This branch introduces the first persistent backend foundation for LUMO Chats. T
 
 ## Data model
 
-- `User`, `Session`, `Account`, `Verification`: Better Auth identity and session records.
+- `User`, `Session`, `Account`, `Verification`: Better Auth identity and session records, with optional profile bio and location.
+- `Memory`: private, user-owned memory entries with a title, note, mood, location and date; deleting a user cascades to their memories.
 - `Conversation`: direct or group conversation metadata.
 - `ConversationMember`: membership and role (owner/admin/member).
 - `Message`: durable message content, sender and timestamps.
@@ -30,6 +31,9 @@ Direct conversations use a stable, sorted user-pair key to prevent duplicate one
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/api/health` | Database connectivity check |
+| GET/PATCH | `/api/profile` | Read and update the signed-in user's profile |
+| GET/POST | `/api/memories` | List and create private memories |
+| DELETE | `/api/memories/:id` | Delete an owned memory |
 | GET | `/api/users/search?q=` | Search registered LUMO members |
 | GET | `/api/conversations` | List the signed-in user's conversations |
 | POST | `/api/conversations` | Create/open a direct chat or create a group |
@@ -70,7 +74,8 @@ For creating a new local migration after editing the schema, use `npm run db:mig
 ## Current limitations / next steps
 
 1. Add branch-scoped Preview variables `DATABASE_URL` (the existing Neon `lumo-development` connection) and `LUMO_ALLOW_PREVIEW_MIGRATIONS=true` for Git branch `backend/chats-foundation`; preserve the integration-managed Preview/Production variables.
-2. Apply the checked-in migration and verify `GET /api/health`.
+2. Apply the checked-in migrations (including `20261226190000_profile_memories`) and verify `GET /api/health`.
+3. Verify profile GET/PATCH and private memory GET/POST/DELETE against two separate user accounts.
 3. Complete CI/build and browser-level verification.
 4. Add email verification and password reset delivery before public launch.
 5. Add invitation revocation controls, member management, read receipts, pagination and moderation.
