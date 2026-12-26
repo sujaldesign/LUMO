@@ -1,6 +1,6 @@
 # LUMO QA issue register
 
-Last reviewed: 2026-12-25
+Last reviewed: 2026-12-26
 
 This register distinguishes confirmed implementation gaps from issues verified as fixed. A successful Vercel build confirms compilation and deployment only; it does not prove every interaction has passed browser-level testing.
 
@@ -41,3 +41,14 @@ This register distinguishes confirmed implementation gaps from issues verified a
 
 ## Release gate
 Do not mark the product production-ready until PostgreSQL provisioning/migrations, authentication verification, server-side privacy enforcement, durable media storage, persistent moments, realtime messaging, automated tests, and mobile browser QA are complete.
+
+
+## Profile and memories implementation (2026-12-26)
+- [x] Added optional profile bio and location fields to the Prisma User model.
+- [x] Added a user-owned Memory model with cascade deletion and a timeline index.
+- [x] Added authenticated profile GET/PATCH endpoints with input validation and username uniqueness handling.
+- [x] Added authenticated memory GET/POST and owner-only DELETE endpoints.
+- [x] Replaced the Profile and Memories placeholder destinations with functional panels.
+- [ ] Apply the new Prisma migration to the branch-scoped development database and verify all CRUD flows.
+- [ ] Add durable photo/video upload and media processing; current memory entries are text and metadata only.
+- [ ] Run browser-level responsive QA on desktop and mobile.
