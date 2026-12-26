@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import ChatsPanel from "./components/ChatsPanel";
+import ProfilePanel from "./components/ProfilePanel";
+import MemoriesPanel from "./components/MemoriesPanel";
 import {
   Aperture, ArrowRight, ArrowUpRight, Bell, Bookmark, CalendarDays, Camera,
   Check, Heart, Home, ImagePlus, MessageCircle,
@@ -179,6 +181,10 @@ export default function HomePage() {
             </>
           ) : active === "Chats" ? (
             <ChatsPanel notify={notify} />
+          ) : active === "Profile" ? (
+            <ProfilePanel notify={notify} />
+          ) : active === "Memories" ? (
+            <MemoriesPanel notify={notify} />
           ) : (
             <section className="section-placeholder">
               <div className="placeholder-symbol">{active === "Chats" ? <MessageCircle/> : active === "Memories" ? <CalendarDays/> : active === "Explore" ? <Compass/> : <UserRound/>}</div>
