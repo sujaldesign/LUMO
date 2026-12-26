@@ -16,9 +16,12 @@ function run(command, args) {
 }
 
 if (isLumoPreview && migrationsExplicitlyAllowed) {
-  if (!process.env.DATABASE_URL) {
-    throw new Error("DATABASE_URL is required before LUMO preview migrations can run.");
+  // The branch-scoped DATABASE_URL1 was created specifically for this Preview
+  // branch. Fail closed rather than migrating the integration-managed URL.
+  if (!process.env.DATABASE_URL1) {
+    throw new Error("DATABASE_URL1 is required before LUMO Preview migrations can run; refusing to touch the shared DATABASE_URL.");
   }
+  process.env.DATABASE_URL = process.env.DATABASE_URL1;
   console.log("Applying Prisma migrations to the explicitly enabled LUMO development Preview database.");
   run("npx", ["prisma", "migrate", "deploy"]);
 } else if (isLumoPreview) {
