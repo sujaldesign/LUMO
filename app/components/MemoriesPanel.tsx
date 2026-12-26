@@ -24,6 +24,14 @@ export default function MemoriesPanel({ notify }: { notify: (message: string) =>
   const [title, setTitle] = useState("");
   const [note, setNote] = useState("");
   const [location, setLocation] = useState("");
+  const [placeId, setPlaceId] = useState("");
+  const [placeType, setPlaceType] = useState("");
+  const [placeQuery, setPlaceQuery] = useState("");
+  const [placeResults, setPlaceResults] = useState<Array<{placeId:string;name:string;address:string;types:string[]}>>([]);
+  const [placeSearching, setPlaceSearching] = useState(false);
+  const [nearbyCategory, setNearbyCategory] = useState("cafe");
+  const [nearbyPlaces, setNearbyPlaces] = useState<Array<{placeId:string;name:string;address:string;latitude:number;longitude:number;types:string[]}>>([]);
+  const [nearbyLoading, setNearbyLoading] = useState(false);
   const [mood, setMood] = useState("Grateful");
   const [customMood, setCustomMood] = useState("");
   const [happenedAt, setHappenedAt] = useState(new Date().toISOString().slice(0, 10));
@@ -70,6 +78,48 @@ export default function MemoriesPanel({ notify }: { notify: (message: string) =>
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   }
 
+  useEffect(() => {
+    const query = placeQuery.trim();
+    if (query.length < 3) { setPlaceResults([]); setPlaceSearching(false); return; }
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setPlaceSearching(true);
+      try {
+        const response = await fetch(`/api/places/autocomplete?q=${encodeURIComponent(query)}`, { signal: controller.signal });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.error ?? "Place search is unavailable.");
+        setPlaceResults(body.suggestions ?? []);
+      } catch (error) { if (!controller.signal.aborted) notify(error instanceof Error ? error.message : "Place search failed."); }
+      finally { if (!controller.signal.aborted) setPlaceSearching(false); }
+    }, 300);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [placeQuery, notify]);
+
+  async function selectPlace(place: {placeId:string;name:string;address:string}) {
+    try {
+      const response = await fetch(`/api/places/details?placeId=${encodeURIComponent(place.placeId)}`);
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error ?? "Unable to load place details.");
+      const item = body.place;
+      setLocation(item.name || place.name);
+      setPlaceId(item.placeId); setPlaceType(item.primaryType ?? item.types?.[0] ?? "point_of_interest");
+      setPin({ latitude: item.latitude, longitude: item.longitude }); setMapCenter([item.latitude, item.longitude]);
+      setPlaceQuery(item.name || place.name); setPlaceResults([]); setNearbyPlaces([]);
+    } catch (error) { notify(error instanceof Error ? error.message : "Unable to select this place."); }
+  }
+
+  async function loadNearby(category = nearbyCategory) {
+    if (!pin) { notify("Use GPS or place a map pin first to discover nearby places."); return; }
+    setNearbyCategory(category); setNearbyLoading(true);
+    try {
+      const response = await fetch(`/api/places/nearby?lat=${pin.latitude}&lng=${pin.longitude}&category=${encodeURIComponent(category)}`);
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error ?? "Nearby places are unavailable.");
+      setNearbyPlaces(body.places ?? []);
+    } catch (error) { notify(error instanceof Error ? error.message : "Nearby search failed."); }
+    finally { setNearbyLoading(false); }
+  }
+
   async function addMemory(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!pin) { notify("Add a GPS location or tap the map to place a pin."); return; }
@@ -77,12 +127,12 @@ export default function MemoriesPanel({ notify }: { notify: (message: string) =>
     try {
       const response = await fetch("/api/memories", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, note, location, mood: mood === "Other" ? customMood.trim() : mood, happenedAt: new Date(happenedAt + "T12:00:00").toISOString(), latitude: pin.latitude, longitude: pin.longitude, isPublic: false }),
+        body: JSON.stringify({ title, note, location, mood: mood === "Other" ? customMood.trim() : mood, happenedAt: new Date(happenedAt + "T12:00:00").toISOString(), latitude: pin.latitude, longitude: pin.longitude, placeId: placeId || null, placeType: placeType || null, isPublic: false }),
       });
       if (!response.ok) throw new Error(await responseError(response));
       const body = await response.json();
       setMemories((current) => [body.memory, ...current]);
-      setTitle(""); setNote(""); setLocation(""); setMood("Grateful"); setCustomMood(""); setPin(null); setHappenedAt(new Date().toISOString().slice(0, 10)); setCreating(false);
+      setTitle(""); setNote(""); setLocation(""); setPlaceId(""); setPlaceType(""); setPlaceQuery(""); setNearbyPlaces([]); setMood("Grateful"); setCustomMood(""); setPin(null); setHappenedAt(new Date().toISOString().slice(0, 10)); setCreating(false);
       notify("Memory saved with its map pin. You can choose to share it on the map.");
     } catch (error) { notify(error instanceof Error ? error.message : "Unable to save this memory."); }
     finally { setBusy(false); }
@@ -128,7 +178,9 @@ export default function MemoriesPanel({ notify }: { notify: (message: string) =>
         <label><span>GIVE IT A NAME</span><input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="The evening we all laughed…" maxLength={100} required autoFocus/></label>
         <label><span>THE STORY (OPTIONAL)</span><textarea value={note} onChange={(event) => setNote(event.target.value)} rows={3} maxLength={1000} placeholder="Write down the little details you want to remember…"/></label>
         <div className="memory-location-tools"><div><span className="eyebrow">PIN THE PLACE</span><p>Use GPS for your current position, or tap anywhere on the map to drop a precise pin.</p></div><button type="button" className="gps-button" onClick={useGPS} disabled={gpsBusy}><Crosshair size={15}/>{gpsBusy ? "Finding GPS…" : "Use my GPS"}</button></div>
-        <label><span>PLACE NAME (OPTIONAL)</span><input value={location} onChange={(event) => setLocation(event.target.value)} maxLength={120} placeholder="Cafe, park, city or venue"/></label>
+        <label className="memory-place-search"><span>SEARCH ANY PLACE IN THE WORLD</span><input value={placeQuery} onChange={(event) => { setPlaceQuery(event.target.value); setPlaceId(""); setPlaceType(""); }} maxLength={160} placeholder="Search cafes, malls, gardens, landmarks, addresses…"/>{placeSearching && <small>Searching live places…</small>}{placeResults.length > 0 && <div className="memory-place-results">{placeResults.map((place) => <button type="button" key={place.placeId} onClick={() => void selectPlace(place)}><b>{place.name}</b><small>{place.address}</small></button>)}</div>}</label>
+        <label><span>PLACE LABEL (OPTIONAL)</span><input value={location} onChange={(event) => setLocation(event.target.value)} maxLength={120} placeholder="Add a personal name for this place"/></label>
+        {pin && <div className="memory-nearby"><div><span className="eyebrow">DISCOVER AROUND THIS PIN</span><p>Live nearby suggestions based on the selected coordinates.</p></div><div className="memory-nearby-categories">{[{id:"cafe",label:"Cafes"},{id:"restaurant",label:"Restaurants"},{id:"shopping_mall",label:"Malls"},{id:"park",label:"Parks & gardens"},{id:"tourist_attraction",label:"Attractions"},{id:"museum",label:"Museums"}].map((item) => <button type="button" key={item.id} className={nearbyCategory===item.id?"active":""} onClick={() => void loadNearby(item.id)}>{item.label}</button>)}</div>{nearbyLoading && <small>Finding places nearby…</small>}{nearbyPlaces.length > 0 && <div className="memory-place-results">{nearbyPlaces.map((place) => <button type="button" key={place.placeId} onClick={() => void selectPlace({placeId:place.placeId,name:place.name,address:place.address})}><b>{place.name}</b><small>{place.address}</small></button>)}</div>}</div>}
         <div className="memory-pin-status">{pin ? <><MapPin size={14}/> Pin set: {pin.latitude.toFixed(5)}, {pin.longitude.toFixed(5)}</> : <><MapPin size={14}/> No pin selected yet</>}</div>
         <div className="memory-picker-map"><MemoryMap memories={[]} draftPoint={pin} onPick={(point) => { setPin(point); setMapCenter([point.latitude, point.longitude]); }} center={mapCenter}/></div>
         <div className="memory-form-grid">
