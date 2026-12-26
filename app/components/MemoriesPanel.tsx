@@ -7,7 +7,7 @@ import { authClient } from "@/lib/auth-client";
 import type { MapMemory } from "./MemoryMap";
 
 const MemoryMap = dynamic(() => import("./MemoryMap"), { ssr: false, loading: () => <div className="memory-map-loading">Loading map…</div> });
-type Memory = MapMemory & { createdAt: string; isPublic: boolean; latitude: number | null; longitude: number | null };
+type Memory = Omit<MapMemory, "latitude" | "longitude"> & { createdAt: string; isPublic: boolean; latitude: number | null; longitude: number | null };
 const feelings = ["Grateful","Happy","Peaceful","Excited","Nostalgic","Loved","Proud","Thoughtful","Adventurous","Calm","Inspired","Bittersweet"];
 async function responseError(response: Response) {
   try { const body = await response.json(); return body.error ?? "Something went wrong."; }
@@ -89,6 +89,7 @@ export default function MemoriesPanel({ notify }: { notify: (message: string) =>
   }
 
   async function toggleVisibility(memory: Memory) {
+    if (!memory.isPublic && !window.confirm("Share this memory publicly? Anyone viewing the LUMO map can see its title, note, place and exact pinned coordinates. Continue only if this location is safe to share.")) return;
     try {
       const response = await fetch(`/api/memories/${memory.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ isPublic: !memory.isPublic }) });
       if (!response.ok) throw new Error(await responseError(response));
