@@ -5,7 +5,7 @@ import { PrismaClient } from "@prisma/client";
 // the integration-managed DATABASE_URL shared with Production.
 if (process.env.VERCEL_ENV === "preview") {
   const branchDatabaseUrl = process.env.DATABASE_URL1;
-  if (!branchDatabaseUrl || !/^postgres(?:ql)?:\\/\\//i.test(branchDatabaseUrl)) {
+  if (!branchDatabaseUrl || !/^postgres(?:ql)?:\/\//i.test(branchDatabaseUrl)) {
     throw new Error("A valid branch-scoped DATABASE_URL1 PostgreSQL connection string is required for LUMO Preview database access.");
   }
   process.env.DATABASE_URL = branchDatabaseUrl;
