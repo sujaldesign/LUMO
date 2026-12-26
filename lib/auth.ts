@@ -9,7 +9,28 @@ if (!process.env.BETTER_AUTH_SECRET) {
 
 export const auth = betterAuth({
   appName: "LUMO",
-  baseURL: process.env.BETTER_AUTH_URL ?? (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"),
+  // Resolve the public host per request so Preview deployments and the branch alias
+  // use their own origin instead of inheriting the production base URL.
+  baseURL: {
+    allowedHosts: [
+      "localhost:3000",
+      "127.0.0.1:3000",
+      ...(process.env.BETTER_AUTH_URL ? [new URL(process.env.BETTER_AUTH_URL).host] : []),
+      ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? [process.env.VERCEL_PROJECT_PRODUCTION_URL]
+        : []),
+      // Restrict preview hosts to this LUMO Vercel project/team namespace.
+      "lumo-*-lohakaresujal07-2044.vercel.app",
+    ],
+    protocol: process.env.NODE_ENV === "development" ? "http" : "https",
+    fallback:
+      process.env.BETTER_AUTH_URL ??
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : process.env.VERCEL_URL
+          ? `https://${process.env.VERCEL_URL}`
+          : "http://localhost:3000"),
+  },
   // Trust only the exact production and Vercel deployment origins for this project.
   trustedOrigins: [
     ...(process.env.BETTER_AUTH_URL ? [process.env.BETTER_AUTH_URL] : []),
