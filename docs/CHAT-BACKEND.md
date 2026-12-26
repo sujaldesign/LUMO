@@ -51,7 +51,7 @@ Create local `.env` from `.env.example` and configure:
 - `BETTER_AUTH_SECRET`: a unique, private random secret of at least 32 bytes.
 - `BETTER_AUTH_URL`: local origin for development; canonical LUMO production URL in production. Preview deployments derive their origin from Vercel's `VERCEL_URL`.
 
-A Neon PostgreSQL database can be provisioned from the Vercel Marketplace and connected to the LUMO project. Keep the existing integration-managed Preview/Production variables unchanged. The current Preview variable is shared with Production; create a separate branch-scoped Preview `DATABASE_URL` for `backend/chats-foundation` using the existing `lumo-development` connection. Keep the Production database untouched. Never commit real credentials.
+A Neon PostgreSQL database can be provisioned from the Vercel Marketplace and connected to the LUMO project. Keep the existing integration-managed Preview/Production variables unchanged. The current `DATABASE_URL` integration record is shared with Preview and Production; create a separate branch-scoped Preview `DATABASE_URL` for `backend/chats-foundation` using the existing `lumo-development` connection, plus the branch-scoped migration opt-in flag. This branch-only override takes precedence for the feature preview. Keep the Production database untouched. Never commit real credentials.
 
 ## Local setup
 
@@ -69,7 +69,7 @@ For creating a new local migration after editing the schema, use `npm run db:mig
 
 ## Current limitations / next steps
 
-1. Add a branch-scoped Preview `DATABASE_URL` for `backend/chats-foundation` that points to Neon branch `lumo-development`; preserve the integration-managed Preview/Production variable.
+1. Add branch-scoped Preview variables `DATABASE_URL` (the existing Neon `lumo-development` connection) and `LUMO_ALLOW_PREVIEW_MIGRATIONS=true` for Git branch `backend/chats-foundation`; preserve the integration-managed Preview/Production variables.
 2. Apply the checked-in migration and verify `GET /api/health`.
 3. Complete CI/build and browser-level verification.
 4. Add email verification and password reset delivery before public launch.
