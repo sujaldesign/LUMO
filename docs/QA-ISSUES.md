@@ -52,3 +52,16 @@ Do not mark the product production-ready until PostgreSQL provisioning/migration
 - [ ] Apply the new Prisma migration to the branch-scoped development database and verify all CRUD flows.
 - [ ] Add durable photo/video upload and media processing; current memory entries are text and metadata only.
 - [ ] Run browser-level responsive QA on desktop and mobile.
+
+
+## Geotagged memories and public place map (2026-12-26)
+- [x] Added latitude/longitude and opt-in public visibility fields to Memory.
+- [x] Added migration for geotags, public map visibility and map lookup index.
+- [x] Added GPS current-location capture using browser geolocation permission.
+- [x] Added interactive OpenStreetMap picker; tapping the map sets the exact pin.
+- [x] Added public map endpoint that returns only explicitly shared memories with coordinates; private memories are excluded.
+- [x] Added per-memory public/private sharing control; new memories default to private.
+- [x] Added preset feelings and a custom feeling input.
+- [ ] Apply migrations to the isolated Development database before testing persistence.
+- [ ] Add durable photo/video uploads and show attached media in map place cards; existing Memory records currently have text/metadata only.
+- [ ] Complete CI, mobile browser GPS permission tests, and public/private access integration tests.
