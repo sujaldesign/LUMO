@@ -32,11 +32,11 @@ This register distinguishes confirmed implementation gaps from issues verified a
 ## Verification status
 - Repository source inspected through GitHub.
 - Backend work is isolated on `backend/chats-foundation`; it has not been merged into `main`.
-- PostgreSQL is not yet connected; `DATABASE_URL` is still required before the API can persist data.
-- A GitHub Actions workflow was added for Prisma validation, typecheck and build, but no run result has been observed yet.
+- The current Preview deployment can reach PostgreSQL, but its active database is missing the Prisma schema (`public.user` does not exist; observed Prisma `P2021` during signup). The Preview `DATABASE_URL` is currently integration-managed for both Preview and Production; do not apply migrations to it until a branch-scoped development database is configured.
+- GitHub Actions run 24 passed on commit `446c9b4` (Prisma validation/generation, TypeScript typecheck and Next.js build). A new dependency-audit gate is being added.
 - No local TypeScript/build run or browser-level end-to-end test has been completed during this pass.
 - GitHub pushes trigger Vercel production builds.
-- Latest deployment must be checked for READY before treating this source revision as live.
+- Deployment `dpl_HqqsEq83ZWRRskKnpKAx68jvZVye` is READY on the Preview branch. Runtime logs confirmed signup fails because the active database has no `public.user` table.
 - Manual desktop/mobile browser testing is still required for viewport-specific interactions, camera permissions and real-device capture behavior.
 
 ## Release gate
